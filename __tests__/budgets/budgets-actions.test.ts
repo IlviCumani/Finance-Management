@@ -9,7 +9,7 @@ let insertResult: { data: unknown; error: unknown } = {
   error: null,
 }
 
-const mockGetTransactionsByDateRange = vi.fn()
+const mockListTransactions = vi.fn()
 
 vi.mock("@/lib/supabase/actions", () => ({
   createActionClient: vi.fn().mockImplementation(async () => {
@@ -19,6 +19,7 @@ vi.mock("@/lib/supabase/actions", () => ({
       from: () => {
         const chain: Record<string, unknown> = {}
         chain.select = vi.fn().mockReturnValue(chain)
+        chain.overrideTypes = vi.fn().mockReturnValue(chain)
         chain.insert = vi.fn().mockResolvedValue(insertResult)
         chain.update = vi.fn().mockReturnValue(chain)
         chain.delete = vi.fn().mockReturnValue(chain)
@@ -60,12 +61,11 @@ vi.mock("next-intl/server", () => ({
 }))
 
 vi.mock("@/lib/supabase/queries/transaction", () => ({
-  getTransactionsByDateRange: (...args: Array<unknown>) =>
-    mockGetTransactionsByDateRange(...args),
+  listTransactions: (...args: Array<unknown>) => mockListTransactions(...args),
 }))
 
+import { listBudgetCategories } from "@/lib/supabase/queries/budget"
 import {
-  getBudgetsCategories,
   createBudgetsCategory,
   updateBudgetsCategory,
   deleteBudgetsCategory,
@@ -134,12 +134,12 @@ function buildTransaction(overrides: Partial<Transaction> = {}): Transaction {
   }
 }
 
-describe("getBudgetsCategories", () => {
+describe("listBudgetCategories", () => {
   beforeEach(() => {
     selectResult = { data: [], error: null }
     selectResults = null
-    mockGetTransactionsByDateRange.mockClear()
-    mockGetTransactionsByDateRange.mockResolvedValue({ data: [], error: null })
+    mockListTransactions.mockClear()
+    mockListTransactions.mockResolvedValue({ data: [], error: null })
   })
 
   it("returns mapped budget categories with zero spend when no transactions exist", async () => {
@@ -159,7 +159,7 @@ describe("getBudgetsCategories", () => {
       error: null,
     }
 
-    const result = await getBudgetsCategories()
+    const result = await listBudgetCategories()
 
     expect(result.error).toBeUndefined()
     expect(result.data).toHaveLength(1)
@@ -177,7 +177,7 @@ describe("getBudgetsCategories", () => {
   it("returns empty array when user has no budget categories", async () => {
     selectResult = { data: [], error: null }
 
-    const result = await getBudgetsCategories()
+    const result = await listBudgetCategories()
     expect(result.data).toEqual([])
     expect(result.error).toBeUndefined()
   })
@@ -185,7 +185,7 @@ describe("getBudgetsCategories", () => {
   it("returns error when budget category fetch fails", async () => {
     selectResult = { data: null, error: { message: "Database unavailable" } }
 
-    const result = await getBudgetsCategories()
+    const result = await listBudgetCategories()
     expect(result.error).toBe("Database unavailable")
     expect(result.data).toBeUndefined()
   })
@@ -206,12 +206,12 @@ describe("getBudgetsCategories", () => {
       ],
       error: null,
     }
-    mockGetTransactionsByDateRange.mockResolvedValue({
+    mockListTransactions.mockResolvedValue({
       data: null,
       error: "Transaction query failed",
     })
 
-    const result = await getBudgetsCategories()
+    const result = await listBudgetCategories()
     expect(result.error).toBe("Transaction query failed")
     expect(result.data).toBeUndefined()
   })
@@ -232,7 +232,7 @@ describe("getBudgetsCategories", () => {
       ],
       error: null,
     }
-    mockGetTransactionsByDateRange.mockResolvedValue({
+    mockListTransactions.mockResolvedValue({
       data: [
         buildTransaction({ id: "tx-1", amount: 50 }),
         buildTransaction({
@@ -252,7 +252,7 @@ describe("getBudgetsCategories", () => {
       error: null,
     })
 
-    const result = await getBudgetsCategories()
+    const result = await listBudgetCategories()
     expect(result.data![0].amount).toBe(125)
   })
 
@@ -272,7 +272,7 @@ describe("getBudgetsCategories", () => {
       ],
       error: null,
     }
-    mockGetTransactionsByDateRange.mockResolvedValue({
+    mockListTransactions.mockResolvedValue({
       data: [
         buildTransaction({ id: "tx-expense", amount: 40 }),
         buildTransaction({
@@ -294,7 +294,7 @@ describe("getBudgetsCategories", () => {
       error: null,
     })
 
-    const result = await getBudgetsCategories()
+    const result = await listBudgetCategories()
     expect(result.data![0].amount).toBe(40)
   })
 
@@ -314,7 +314,7 @@ describe("getBudgetsCategories", () => {
       ],
       error: null,
     }
-    mockGetTransactionsByDateRange.mockResolvedValue({
+    mockListTransactions.mockResolvedValue({
       data: [
         buildTransaction({ id: "tx-linked", amount: 30 }),
         buildTransaction({
@@ -334,7 +334,7 @@ describe("getBudgetsCategories", () => {
       error: null,
     })
 
-    const result = await getBudgetsCategories()
+    const result = await listBudgetCategories()
     expect(result.data![0].amount).toBe(30)
   })
 
@@ -354,7 +354,7 @@ describe("getBudgetsCategories", () => {
       ],
       error: null,
     }
-    mockGetTransactionsByDateRange.mockResolvedValue({
+    mockListTransactions.mockResolvedValue({
       data: [
         buildTransaction({ id: "tx-valid", amount: 25 }),
         buildTransaction({
@@ -366,7 +366,7 @@ describe("getBudgetsCategories", () => {
       error: null,
     })
 
-    const result = await getBudgetsCategories()
+    const result = await listBudgetCategories()
     expect(result.data![0].amount).toBe(25)
   })
 
@@ -386,12 +386,12 @@ describe("getBudgetsCategories", () => {
       ],
       error: null,
     }
-    mockGetTransactionsByDateRange.mockResolvedValue({
+    mockListTransactions.mockResolvedValue({
       data: [buildTransaction({ amount: 60 })],
       error: null,
     })
 
-    const result = await getBudgetsCategories()
+    const result = await listBudgetCategories()
     expect(result.data![0].transactionCategoryIds).toEqual(["cat-food"])
     expect(result.data![0].amount).toBe(60)
   })
@@ -412,12 +412,12 @@ describe("getBudgetsCategories", () => {
       ],
       error: null,
     }
-    mockGetTransactionsByDateRange.mockResolvedValue({
+    mockListTransactions.mockResolvedValue({
       data: [buildTransaction({ amount: 80 })],
       error: null,
     })
 
-    const result = await getBudgetsCategories()
+    const result = await listBudgetCategories()
     expect(result.data![0].transactionCategoryIds).toEqual([])
     expect(result.data![0].amount).toBe(0)
   })
@@ -448,7 +448,7 @@ describe("getBudgetsCategories", () => {
       ],
       error: null,
     }
-    mockGetTransactionsByDateRange.mockResolvedValue({
+    mockListTransactions.mockResolvedValue({
       data: [
         buildTransaction({ id: "tx-food", amount: 100 }),
         buildTransaction({
@@ -468,7 +468,7 @@ describe("getBudgetsCategories", () => {
       error: null,
     })
 
-    const result = await getBudgetsCategories()
+    const result = await listBudgetCategories()
     expect(result.data).toHaveLength(2)
     expect(result.data!.find((c) => c.id === "budget-food")?.amount).toBe(100)
     expect(result.data!.find((c) => c.id === "budget-transport")?.amount).toBe(
@@ -477,12 +477,12 @@ describe("getBudgetsCategories", () => {
   })
 
   it("fetches transactions for the current month date range", async () => {
-    await getBudgetsCategories()
+    await listBudgetCategories()
 
-    expect(mockGetTransactionsByDateRange).toHaveBeenCalledTimes(1)
-    const [startDate, endDate] = mockGetTransactionsByDateRange.mock.calls[0]
-    expect(new Date(startDate).getDate()).toBe(1)
-    expect(new Date(endDate).getMonth()).toBe(new Date(startDate).getMonth())
+    expect(mockListTransactions).toHaveBeenCalledTimes(1)
+    const [{ from, to }] = mockListTransactions.mock.calls[0]
+    expect(from.getDate()).toBe(1)
+    expect(to.getMonth()).toBe(from.getMonth())
   })
 })
 

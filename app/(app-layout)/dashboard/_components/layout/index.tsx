@@ -3,7 +3,7 @@ import { BalanceTrend } from "./balance-trend"
 import { ExpenseBreakdown } from "./expense-breakdown"
 import { MonthlyComparison } from "./monthly-comparison"
 import { RecurringSubscriptions } from "./recurring-subscriptions"
-import { getDashboardData } from "../../actions"
+import { getDashboardData } from "../../dashboard-data"
 
 export async function DashboardLayout() {
   const {

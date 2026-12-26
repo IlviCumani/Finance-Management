@@ -11,7 +11,7 @@
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_v4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![shadcn/ui](https://img.shields.io/badge/shadcn/ui-000000?style=for-the-badge&logo=shadcnui&logoColor=white)](https://ui.shadcn.com/)
 
-A modern, full-featured personal finance management application built with the latest web technologies. Track income, expenses, transfers, subscriptions, savings goals, and budgets — all from a single, beautiful dashboard.
+A modern, full-featured personal finance management application built with the latest web technologies. Track income, expenses, transfers, subscriptions, and budgets, with a dashboard that brings them together. Savings goals and analytics are planned.
 
 [Getting Started](#-getting-started) · [Features](#-features) · [Tech Stack](#-tech-stack) · [Architecture](#-architecture) · [Documentation](#-documentation)
 
@@ -26,13 +26,13 @@ A modern, full-featured personal finance management application built with the l
 <td width="50%">
 
 ### 📊 Dashboard
-Real-time financial overview with KPI cards, balance trend charts, and at-a-glance spending summaries. Powered by Recharts with custom Line, Area, Bar, Pie, Radar, Radial, Column, and Matrix chart components.
+Financial overview with summary cards, a six-month balance trend, an expense breakdown, a three-month income and expense comparison, and this month's subscription charges. Charts are built with Recharts.
 
 </td>
 <td width="50%">
 
 ### 💸 Transactions
-Full CRUD for income, expenses, and inter-account transfers. Each transaction auto-updates account balances. Filterable data tables built with TanStack Table.
+Record and delete income, expenses, and transfers between accounts. Each change updates the account balances. Searchable data tables built with TanStack Table.
 
 </td>
 </tr>
@@ -40,13 +40,13 @@ Full CRUD for income, expenses, and inter-account transfers. Each transaction au
 <td width="50%">
 
 ### 🏛️ Accounts
-Manage multiple financial accounts (bank, cash wallet, savings). Track real-time balances, archive old accounts, and transfer money between them.
+Manage multiple financial accounts (bank, cash wallet, savings). Track balances in EUR, ALL, or USD, archive old accounts, and transfer money between them.
 
 </td>
 <td width="50%">
 
 ### 🔁 Recurring Transactions
-Automate subscription tracking with configurable frequencies: daily, weekly, monthly, quarterly, or yearly. A CRON API endpoint processes due subscriptions automatically.
+Automate subscription tracking with configurable frequencies: daily, weekly, monthly, quarterly, or yearly. A daily CRON job records due subscriptions as transactions. Pause or resume each one with a switch.
 
 </td>
 </tr>
@@ -54,13 +54,13 @@ Automate subscription tracking with configurable frequencies: daily, weekly, mon
 <td width="50%">
 
 ### 📁 Transaction Categories
-Organize spending with custom categories (income, expense, transfer, subscription). System-provided defaults plus user-created categories.
+Organize transactions with your own income, expense, and transfer categories, in addition to the defaults created for every user.
 
 </td>
 <td width="50%">
 
 ### 🌍 Internationalization
-Full i18n support for **English** and **Albanian** (sq) via `next-intl`. Every label, validation message, and UI string is translatable with locale persistence.
+The app is available in **English** and **Albanian** (sq) via `next-intl`, and remembers the chosen language. The landing page is in English only.
 
 </td>
 </tr>
@@ -68,13 +68,13 @@ Full i18n support for **English** and **Albanian** (sq) via `next-intl`. Every l
 <td width="50%">
 
 ### 🎨 Theming
-Light and dark mode with `next-themes`. Three custom Google Fonts — Raleway (headings), Nunito Sans (body), and Geist Mono (code).
+Light, dark, and system themes with `next-themes`. Press <kbd>D</kbd> to switch between light and dark. Three custom Google Fonts — Raleway (headings), Nunito Sans (body), and Geist Mono (code).
 
 </td>
 <td width="50%">
 
 ### 🔐 Authentication
-Email/password auth powered by Supabase Auth. Middleware-enforced route protection, session refresh, and user profile management.
+Email/password and Google sign-in powered by Supabase Auth, with route protection and session refresh in middleware.
 
 </td>
 </tr>
@@ -87,22 +87,22 @@ Set a monthly total budget on your profile, then break it into category-level li
 </td>
 <td width="50%">
 
-### 🐷 Savings Goals
-Set financial targets with deadlines and track progress toward each goal.
+### 🐷 Savings Goals (planned)
+Set financial targets with deadlines and track progress toward each goal. The page is a placeholder for now.
 
 </td>
 </tr>
 <tr>
 <td width="50%">
 
-### 📈 Analytics
-Visualize spending habits across categories, time periods, and accounts with rich interactive charts.
+### 📈 Analytics (planned)
+Visualize spending habits across categories, time periods, and accounts. The page is a placeholder for now.
 
 </td>
 <td width="50%">
 
 ### ⚙️ Settings
-Profile management, notification preferences, security options, and app-wide preference controls.
+Manage transaction categories. Profile, preferences, security, and notification settings are planned; their pages are placeholders for now.
 
 </td>
 </tr>
@@ -116,7 +116,7 @@ Profile management, notification preferences, security options, and app-wide pre
 
 | Technology | Version | Purpose |
 |:---|:---|:---|
-| <img src="https://cdn.simpleicons.org/next.js/000/fff" width="16" height="16" /> **Next.js** | `16.2.6` | App Router, Server Components, Server Actions, Middleware |
+| <img src="https://cdn.simpleicons.org/next.js/000/fff" width="16" height="16" /> **Next.js** | `16.5.x` | App Router, Server Components, Server Actions, Middleware |
 | <img src="https://cdn.simpleicons.org/react/61DAFB" width="16" height="16" /> **React** | `19.2.4` | UI rendering with latest concurrent features |
 | <img src="https://cdn.simpleicons.org/typescript/3178C6" width="16" height="16" /> **TypeScript** | `5.x` | End-to-end type safety |
 
@@ -131,18 +131,18 @@ Profile management, notification preferences, security options, and app-wide pre
 
 | Technology | Purpose |
 |:---|:---|
-| <img src="https://cdn.simpleicons.org/tailwindcss/06B6D4" width="16" height="16" /> **Tailwind CSS v4** | Utility-first styling with CSS-native configuration |
-| <img src="https://cdn.simpleicons.org/shadcnui/000/fff" width="16" height="16" /> **shadcn/ui** | 67+ accessible UI components (Radix UI primitives) |
+| <img src="https://cdn.simpleicons.org/tailwindcss/06B6D4" width="16" height="16" /> **Tailwind CSS v4** | Utility-first styling, configured in `app/globals.css` |
+| <img src="https://cdn.simpleicons.org/shadcnui/000/fff" width="16" height="16" /> **shadcn/ui** | Accessible UI components in `components/ui/` (Radix UI primitives) |
 | <img src="https://cdn.simpleicons.org/radixui/161618/fff" width="16" height="16" /> **Radix UI** | Headless, accessible component primitives |
 | 🎨 **class-variance-authority** | Type-safe component variant management |
-| 🖼️ **Hugeicons** | Premium icon library with React bindings |
+| 🖼️ **Hugeicons** | Icon library with React bindings |
 
 ### Data & Forms
 
 | Technology | Purpose |
 |:---|:---|
-| 📊 **Recharts** | 8 chart types: Line, Area, Bar, Pie, Radar, Radial, Column, Matrix |
-| 📋 **TanStack Table** | Headless, type-safe data tables with sorting & filtering |
+| 📊 **Recharts** | Chart wrappers: Line, Area, Bar, Column, Pie, Radar, Radial |
+| 📋 **TanStack Table** | Headless, type-safe data tables with search, column visibility, and pagination |
 | 📝 **React Hook Form** | Performant forms with minimal re-renders |
 | ✅ **Zod** | Schema-based validation with i18n error messages |
 
@@ -161,8 +161,8 @@ Profile management, notification preferences, security options, and app-wide pre
 | <img src="https://cdn.simpleicons.org/testinglibrary/E33332" width="16" height="16" /> **Testing Library** | DOM testing utilities for React |
 | <img src="https://cdn.simpleicons.org/eslint/4B32C3" width="16" height="16" /> **ESLint** | Linting with Next.js config |
 | <img src="https://cdn.simpleicons.org/prettier/F7B93E" width="16" height="16" /> **Prettier** | Code formatting with Tailwind plugin |
-| 🐶 **Husky** | Git hooks for pre-commit quality checks |
-| 📋 **lint-staged** | Run formatters only on staged files |
+| 🐶 **Husky** | Runs lint-staged before each commit |
+| 📋 **lint-staged** | Formats staged `.ts` and `.tsx` files with Prettier |
 
 ### Additional Libraries
 
@@ -170,16 +170,14 @@ Profile management, notification preferences, security options, and app-wide pre
 |:---|:---|
 | `date-fns` | Lightweight date manipulation |
 | `sonner` | Toast notifications |
-| `vaul` | Drawer component |
-| `cmdk` | Command palette (⌘K) |
-| `embla-carousel-react` | Carousel/slider component |
-| `react-resizable-panels` | Resizable split panes |
+| `motion`, `gsap`, `three` | Landing page animation |
+| `cmdk` | Searchable list in the multi-select field |
 | `react-day-picker` | Date picker component |
-| `timescape` | Time input field |
-| `input-otp` | OTP input for verification |
+| `timescape` | Date and time input fields |
 | `frimousse` | Emoji picker |
 | `react-call` | Programmatic dialog/confirm calls |
 | `tw-animate-css` | Tailwind animation utilities |
+| `vaul`, `embla-carousel-react`, `react-resizable-panels`, `input-otp` | Back `components/ui/` components that no page uses yet |
 
 ---
 
@@ -194,35 +192,38 @@ finance-management/
 │   │   ├── accounts/                 # Account management
 │   │   ├── recurring-transactions/   # Subscription/recurring payments
 │   │   ├── budgets/                  # Budget tracking
-│   │   ├── savings/                  # Savings goals
-│   │   ├── analytics/                # Charts & reports
+│   │   ├── savings/                  # Savings goals (placeholder)
+│   │   ├── analytics/                # Charts & reports (placeholder)
 │   │   ├── settings/                 # User settings
-│   │   │   ├── profile/
-│   │   │   ├── preferences/
-│   │   │   ├── security/
-│   │   │   ├── notifications/
-│   │   │   └── transaction-categories/
+│   │   │   ├── transaction-categories/
+│   │   │   ├── profile/              # (placeholder)
+│   │   │   ├── preferences/          # (placeholder)
+│   │   │   ├── security/             # (placeholder)
+│   │   │   └── notifications/        # (placeholder)
 │   │   └── _components/              # Shared layout components
 │   │       ├── app-sidebar/          # Navigation sidebar
 │   │       ├── app-header/           # Top bar with theme/language
-│   │       ├── page-header/          # Breadcrumb page headers
+│   │       ├── page-header/          # Page titles and breadcrumbs
 │   │       └── form-sheet-wrapper/   # Slide-over form panels
 │   ├── auth/                         # Authentication pages
 │   │   ├── login/
-│   │   └── register/
+│   │   ├── register/
+│   │   └── callback/                 # OAuth callback route handler
 │   ├── api/
 │   │   └── cron/                     # CRON job endpoints
 │   │       └── process-recurring-transactions/
 │   └── page.tsx                      # Landing / redirect
 ├── components/
-│   ├── ui/                           # 67 shadcn/ui components
-│   ├── charts/                       # 8 Recharts wrapper components
-│   └── form-fields/                  # Reusable form field components
+│   ├── ui/                           # shadcn/ui components
+│   ├── charts/                       # Recharts wrapper components
+│   ├── form-fields/                  # Reusable form field components
+│   ├── table/                        # TanStack Table wrapper
+│   └── page-status/                  # Landing page, loading skeletons, placeholder screen
 ├── hooks/                            # Custom React hooks
 ├── i18n/                             # Internationalization
 │   ├── config.ts                     # Locale configuration
 │   ├── request.ts                    # Server-side message loading
-│   └── messages/                     # 86 translation files (en/sq)
+│   └── messages/                     # Translation files (en/sq)
 ├── lib/
 │   ├── supabase/                     # Supabase client utilities
 │   │   ├── server.ts                 # Server Component client
@@ -230,9 +231,14 @@ finance-management/
 │   │   ├── actions.ts                # Server Action client
 │   │   ├── admin.ts                  # Service-role admin client
 │   │   ├── middleware.ts             # Session refresh middleware
-│   │   └── queries/                  # Reusable query functions
+│   │   ├── user-db.ts                # getUserDb: user-scoped database helpers
+│   │   ├── result.ts                 # QueryResult, MutationResult, toMutationResult
+│   │   ├── queries/                  # Every read, one module per entity
+│   │   └── mutations/                # Writes that keep balances consistent
+│   ├── budget/                       # Shared budget validation
+│   ├── transaction/                  # Balance rule for every transaction type
 │   ├── format/                       # Number, date, text formatters
-│   ├── require-user.ts              # Auth guard utility
+│   ├── require-user.ts               # Auth guard utility
 │   └── utils.ts                      # General utilities (cn, etc.)
 ├── types/                            # TypeScript type definitions
 │   ├── account/
@@ -245,13 +251,18 @@ finance-management/
 │   ├── transactions/
 │   ├── recurring-transactions/
 │   ├── transaction-categories/
+│   ├── budgets/
 │   ├── api/cron/
 │   ├── lib/
-│   └── i18n/
+│   ├── i18n/
+│   ├── types/
+│   └── helpers/                      # Supabase mock
 └── docs/                             # Detailed documentation
     ├── architecture.md
     ├── database.md
     ├── authentication.md
+    ├── dashboard.md
+    ├── accounts.md
     ├── transactions.md
     ├── subscriptions.md
     ├── budgets.md
@@ -265,15 +276,15 @@ finance-management/
 
 ### Prerequisites
 
-- **Node.js** 18.17 or later
-- **npm** (or pnpm / yarn)
+- **Node.js** 20.9 or later (CI uses 22)
+- **npm**
 - A **Supabase** project ([create one free](https://supabase.com/dashboard))
 
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/your-username/finance-management.git
-cd finance-management
+git clone https://github.com/IlviCumani/Finance-Management.git
+cd Finance-Management
 ```
 
 ### 2. Install Dependencies
@@ -304,9 +315,13 @@ SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
 CRON_SECRET=your-cron-secret
 ```
 
+See [docs/deployment.md](docs/deployment.md#environment-variables) for what each variable does.
+
 ### 4. Set Up the Database
 
-Set up your Supabase database tables and Row Level Security policies. See [docs/database.md](docs/database.md) for the full schema.
+The repository contains no migrations, so create the tables, Row Level Security policies, and new-user triggers in your Supabase project from [docs/database.md](docs/database.md). The app does not work without the triggers: they create each user's profile and default categories.
+
+To use Google sign-in, also [configure the Google provider](docs/deployment.md#3-configure-auth).
 
 ### 5. Run the Development Server
 
@@ -326,13 +341,14 @@ Open [http://localhost:3000](http://localhost:3000) — the app redirects authen
 | `npm run build` | Production build |
 | `npm start` | Start production server |
 | `npm run lint` | Run ESLint |
+| `npm run lint:check` | Run ESLint and report errors only |
 | `npm run lint:fix` | Auto-fix lint issues |
-| `npm run format` | Format all files with Prettier |
+| `npm run format` | Format all `.ts` and `.tsx` files with Prettier |
 | `npm run format:check` | Check formatting without writing |
 | `npm run typecheck` | TypeScript type checking |
 | `npm run test` | Run tests in watch mode (Vitest) |
 | `npm run test:ci` | Run tests once (CI mode) |
-| `npm run quality` | Run lint + typecheck + format check + tests |
+| `npm run quality` | Run lint, typecheck, format check, and tests; stops at the first failure |
 
 ---
 
@@ -344,7 +360,9 @@ Detailed documentation for each major subsystem lives in the [`docs/`](docs/) di
 |:---|:---|
 | [**architecture.md**](docs/architecture.md) | System architecture, design patterns, and project conventions |
 | [**database.md**](docs/database.md) | Supabase schema, tables, relationships, and RLS policies |
-| [**authentication.md**](docs/authentication.md) | Auth flows, middleware, session handling, and route protection |
+| [**authentication.md**](docs/authentication.md) | Email and Google sign-in, middleware, session handling, and route protection |
+| [**dashboard.md**](docs/dashboard.md) | What each dashboard figure shows and how it is calculated |
+| [**accounts.md**](docs/accounts.md) | Accounts, currencies, archiving, and deletion |
 | [**transactions.md**](docs/transactions.md) | Transaction types, balance logic, and transfer mechanics |
 | [**subscriptions.md**](docs/subscriptions.md) | Recurring transactions, CRON processing, and frequency scheduling |
 | [**budgets.md**](docs/budgets.md) | Total and category budgets, monthly spend tracking, and progress warnings |
@@ -412,7 +430,8 @@ npm run test:ci
 ```
 
 Test coverage includes:
-- Server Actions (accounts, transactions, recurring transactions, categories)
+- Server Actions (accounts, transactions, recurring transactions, categories, budgets)
+- Budget validation and utilization
 - CRON job logic (recurring transaction processing, next-run-at computation)
 - Utility functions (date formatting, number formatting, text formatting)
 - i18n configuration validation
@@ -423,10 +442,12 @@ Test coverage includes:
 ## 🤝 Contributing
 
 1. Fork the repository
-2. Create a feature branch: `git checkout -b feature/my-feature`
-3. Commit your changes (the `quality` script runs lint, typecheck, format check, and tests)
+2. Create a feature branch from `develop`: `git checkout -b feature/my-feature develop`
+3. Commit your changes. The pre-commit hook only formats files, so run `npm run quality` yourself
 4. Push to the branch: `git push origin feature/my-feature`
-5. Open a Pull Request
+5. Open a pull request into `develop`. Pull requests into `main` are accepted only from `develop`
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the full guidelines.
 
 ---
 

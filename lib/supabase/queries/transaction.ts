@@ -1,218 +1,87 @@
-import { requireUser } from "@/lib/require-user"
-import { TransactionCategory } from "@/types/transaction-category/transaction-category-types"
-
-import { createActionClient } from "../actions"
-import {
+import type {
   Transaction,
   Transaction_Response,
 } from "@/types/transaction/transaction-types"
+
+import type { QueryResult } from "../result"
+import { getUserDb } from "../user-db"
 import { getAccountsByIds } from "./account"
+import { getTransactionCategoriesByIds } from "./transaction-category"
 
-export async function getTransactionCategories(): Promise<{
-  data?: Array<TransactionCategory> | null
-  error?: string
-}> {
-  const supabase = await createActionClient()
-  const user = await requireUser()
+/**
+ * The user's transactions, newest first, with their accounts and category
+ * joined. `from` and `to` bound `transaction_date`, both inclusive.
+ */
+export async function listTransactions({
+  from,
+  to,
+}: { from?: Date; to?: Date } = {}): Promise<QueryResult<Array<Transaction>>> {
+  const db = await getUserDb()
 
-  const { data, error } = await supabase
-    .from("transaction_categories")
-    .select("*")
-    .eq("user_id", user.id)
+  let query = db.select("transactions")
+  if (from) {
+    query = query.gte("transaction_date", from.toISOString())
+  }
+  if (to) {
+    query = query.lte("transaction_date", to.toISOString())
+  }
+
+  const { data, error } = await query
+    .order("created_at", { ascending: false })
+    .overrideTypes<Array<Transaction_Response>, { merge: false }>()
 
   if (error) {
-    return {
-      error: error.message,
-    }
+    return { error: error.message }
   }
-  const mappedData: Array<TransactionCategory> =
-    data?.map((category) => ({
-      id: category.id,
-      userId: category.user_id,
-      name: category.name,
-      type: category.type,
-      createdAt: category.created_at,
-      updatedAt: category.updated_at,
-      isSystem: category.is_system,
-    })) ?? []
-  return {
-    data: mappedData,
-  }
+
+  return hydrateTransactions(data)
 }
 
-export async function getTransactionCategoryById(id: string): Promise<{
-  data?: TransactionCategory | null
-  error?: string
-}> {
-  const supabase = await createActionClient()
-  const user = await requireUser()
-
-  const { data, error } = await supabase
-    .from("transaction_categories")
-    .select("*")
-    .eq("id", id)
-    .eq("user_id", user.id)
-    .single()
-
-  if (error) {
-    return {
-      error: error.message,
+async function hydrateTransactions(
+  rows: Array<Transaction_Response>
+): Promise<QueryResult<Array<Transaction>>> {
+  const accountIds = new Set<string>()
+  const categoryIds = new Set<string>()
+  for (const row of rows) {
+    accountIds.add(row.account_id)
+    if (row.transferred_to_account_id) {
+      accountIds.add(row.transferred_to_account_id)
     }
+    categoryIds.add(row.transaction_category_id)
   }
 
-  const mappedData: TransactionCategory = {
-    id: data.id,
-    userId: data.user_id,
-    name: data.name,
-    type: data.type,
-    createdAt: data.created_at,
-    updatedAt: data.updated_at,
-    isSystem: data.is_system,
+  const [accounts, categories] = await Promise.all([
+    getAccountsByIds([...accountIds]),
+    getTransactionCategoriesByIds([...categoryIds]),
+  ])
+
+  if (accounts.error) {
+    return { error: accounts.error }
   }
+  if (categories.error) {
+    return { error: categories.error }
+  }
+
+  const accountById = new Map((accounts.data ?? []).map((a) => [a.id, a]))
+  const categoryById = new Map((categories.data ?? []).map((c) => [c.id, c]))
 
   return {
-    data: mappedData,
-  }
-}
-
-export async function getTransactionCategoriesByIds(ids: string[]): Promise<{
-  data?: Array<TransactionCategory> | null
-  error?: string
-}> {
-  const supabase = await createActionClient()
-  const user = await requireUser()
-
-  const { data, error } = await supabase
-    .from("transaction_categories")
-    .select("*")
-    .in("id", ids)
-    .eq("user_id", user.id)
-
-  if (error) {
-    return {
-      error: error.message,
-    }
-  }
-  const mappedData: Array<TransactionCategory> =
-    data?.map((category) => ({
-      id: category.id,
-      userId: category.user_id,
-      name: category.name,
-      type: category.type,
-      createdAt: category.created_at,
-      updatedAt: category.updated_at,
-      isSystem: category.is_system,
-    })) ?? []
-
-  return {
-    data: mappedData,
-  }
-}
-
-export async function mapTransactions(
-  data: Array<Transaction_Response>
-): Promise<{
-  data?: Array<Transaction> | null
-  error?: string
-}> {
-  const allAccountIds = data?.map((transaction) => transaction.account_id)
-  const allTransferredToAccountIds = data
-    ?.map((transaction) => transaction.transferred_to_account_id)
-    .filter((id) => id !== null)
-
-  const allUniqueAccountIds = [
-    ...new Set([
-      ...(allAccountIds ?? []),
-      ...(allTransferredToAccountIds ?? []),
-    ]),
-  ]
-
-  const { data: accounts, error: accountsError } = await getAccountsByIds(
-    allUniqueAccountIds as string[]
-  )
-
-  if (accountsError) {
-    return {
-      error: accountsError,
-    }
-  }
-
-  const allTransactionCategoryIds = data?.map(
-    (transaction) => transaction.transaction_category_id
-  )
-
-  const { data: transactionCategories, error: transactionCategoriesError } =
-    await getTransactionCategoriesByIds(allTransactionCategoryIds ?? [])
-
-  if (transactionCategoriesError) {
-    return {
-      error: transactionCategoriesError,
-    }
-  }
-
-  const mappedData: Array<Transaction> =
-    data?.map((transaction) => ({
-      id: transaction.id,
-      userId: transaction.user_id,
-      account:
-        accounts?.find((account) => account.id === transaction.account_id) ??
-        null,
-      transferredToAccount:
-        accounts?.find(
-          (account) => account.id === transaction.transferred_to_account_id
-        ) ?? null,
+    data: rows.map((row) => ({
+      id: row.id,
+      userId: row.user_id,
+      account: accountById.get(row.account_id) ?? null,
+      transferredToAccount: row.transferred_to_account_id
+        ? (accountById.get(row.transferred_to_account_id) ?? null)
+        : null,
       transactionCategory:
-        transactionCategories?.find(
-          (category) => category.id === transaction.transaction_category_id
-        ) ?? null,
-      name: transaction.name,
-      description: transaction.description,
-      amount: transaction.amount,
-      transactionDate: transaction.transaction_date,
-      transactionType: transaction.transaction_type,
-      createdAt: transaction.created_at,
-      updatedAt: transaction.updated_at,
-    })) ?? []
-
-  return {
-    data: mappedData,
-  }
-}
-
-export async function getTransactionsByDateRange(
-  startDate: string,
-  endDate: string
-): Promise<{
-  data?: Array<Transaction> | null
-  error?: string
-}> {
-  const supabase = await createActionClient()
-  const user = await requireUser()
-
-  const { data, error } = await supabase
-    .from("transactions")
-    .select("*")
-    .eq("user_id", user.id)
-    .gte("transaction_date", startDate)
-    .lte("transaction_date", endDate)
-
-  if (error) {
-    return {
-      error: error.message,
-    }
-  }
-
-  const { data: mappedData, error: mappedDataError } = await mapTransactions(
-    data ?? []
-  )
-
-  if (mappedDataError) {
-    return {
-      error: mappedDataError,
-    }
-  }
-
-  return {
-    data: mappedData,
+        categoryById.get(row.transaction_category_id) ?? null,
+      name: row.name,
+      description: row.description,
+      amount: row.amount,
+      transactionDate: row.transaction_date,
+      transactionType: row.transaction_type,
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
+    })),
   }
 }

@@ -19,6 +19,7 @@ vi.mock("@/lib/supabase/actions", () => ({
     from: () => {
       const chain: Record<string, unknown> = {}
       chain.select = vi.fn().mockReturnValue(chain)
+      chain.overrideTypes = vi.fn().mockReturnValue(chain)
       chain.insert = vi.fn().mockResolvedValue(insertResult)
       chain.update = vi.fn().mockReturnValue(chain)
       chain.delete = vi.fn().mockReturnValue(chain)
@@ -70,8 +71,8 @@ vi.mock("@/lib/supabase/queries/account", () => ({
   }),
 }))
 
+import { listRecurringTransactions } from "@/lib/supabase/queries/recurring-transaction"
 import {
-  getRecurringTransactions,
   createRecurringTransaction,
   updateRecurringTransaction,
   deleteRecurringTransaction,
@@ -97,7 +98,7 @@ function pastDate(daysAgo: number = 7): string {
   return date.toISOString()
 }
 
-describe("getRecurringTransactions", () => {
+describe("listRecurringTransactions", () => {
   beforeEach(() => {
     selectResult = { data: [], error: null }
   })
@@ -124,7 +125,7 @@ describe("getRecurringTransactions", () => {
       error: null,
     }
 
-    const result = await getRecurringTransactions()
+    const result = await listRecurringTransactions()
 
     expect(result.error).toBeUndefined()
     expect(result.data).toHaveLength(1)
@@ -138,14 +139,14 @@ describe("getRecurringTransactions", () => {
   it("returns empty array when user has no recurring transactions", async () => {
     selectResult = { data: [], error: null }
 
-    const result = await getRecurringTransactions()
+    const result = await listRecurringTransactions()
     expect(result.data).toEqual([])
   })
 
   it("returns error when fetch fails", async () => {
     selectResult = { data: null, error: { message: "Fetch failed" } }
 
-    const result = await getRecurringTransactions()
+    const result = await listRecurringTransactions()
     expect(result.error).toBe("Fetch failed")
     expect(result.data).toBeUndefined()
   })
@@ -182,8 +183,8 @@ describe("createRecurringTransaction", () => {
     })
 
     const result = await createRecurringTransaction(formData)
-    expect(result.success).toBe(false)
-    expect(result.error).toBeDefined()
+    expect(result.success).toBeUndefined()
+    expect(result.error).toBe("translated:paymentDateFuture")
   })
 
   it("returns error when Supabase insert fails", async () => {
@@ -199,7 +200,7 @@ describe("createRecurringTransaction", () => {
     })
 
     const result = await createRecurringTransaction(formData)
-    expect(result.success).toBe(false)
+    expect(result.success).toBeUndefined()
     expect(result.error).toBe("Constraint violation")
   })
 })
@@ -239,8 +240,8 @@ describe("updateRecurringTransaction", () => {
     })
 
     const result = await updateRecurringTransaction(formData)
-    expect(result.success).toBe(false)
-    expect(result.error).toBeDefined()
+    expect(result.success).toBeUndefined()
+    expect(result.error).toBe("translated:paymentDateFuture")
   })
 
   it("allows deactivating a recurring transaction", async () => {
@@ -276,6 +277,6 @@ describe("deleteRecurringTransaction", () => {
 
     const result = await deleteRecurringTransaction("non-existent")
     expect(result.error).toBe("Record not found")
-    expect(result.success).toBe(false)
+    expect(result.success).toBeUndefined()
   })
 })

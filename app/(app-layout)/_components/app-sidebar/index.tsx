@@ -40,9 +40,9 @@ export default async function AppSidebar({ ...props }: AppSidebarProps) {
       <SidebarFooter>
         <NavUser
           user={{
-            name: loggedUserDetails?.full_name,
+            name: loggedUserDetails.full_name ?? undefined,
             email: user.email,
-            avatar: loggedUserDetails?.avatar_url,
+            avatar: loggedUserDetails.avatar_url ?? undefined,
           }}
         />
       </SidebarFooter>

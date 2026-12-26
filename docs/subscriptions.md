@@ -6,7 +6,7 @@ This document covers the recurring transaction system, including scheduling freq
 
 ## Overview
 
-Recurring transactions represent scheduled financial obligations — subscriptions (Netflix, Spotify), regular bills (rent, utilities), or any periodic charge. Users define the subscription with a name, amount, frequency, source account, and start date. A CRON job endpoint processes due subscriptions by creating actual transaction records and updating account balances.
+Recurring transactions represent scheduled financial obligations — subscriptions (Netflix, Spotify), regular bills (rent, utilities), or any periodic charge. Users define the subscription with a name, amount, frequency, source account, and next payment date. A CRON job endpoint processes due subscriptions by creating actual transaction records and updating account balances.
 
 ---
 
@@ -15,14 +15,14 @@ Recurring transactions represent scheduled financial obligations — subscriptio
 | Field | Description |
 |:---|:---|
 | `name` | Subscription/payment name |
-| `description` | Optional notes |
+| `description` | Notes (required by the form, optional in the database) |
 | `amount` | Charge amount per occurrence |
 | `account` | Account to debit |
 | `frequency` | Scheduling interval |
 | `nextRunAt` | When the next charge is due |
 | `lastRunAt` | When the last charge was processed |
 | `isActive` | Whether the subscription is currently active |
-| `autoExecute` | Reserved for future auto-execution feature |
+| `autoExecute` | Reserved; no code reads it and the app always inserts `false` |
 
 ---
 
@@ -42,30 +42,35 @@ The `computeNextRunAt()` function advances the `next_run_at` timestamp based on 
 
 ## User-Facing CRUD
 
-Users manage recurring transactions through Server Actions:
+Users manage recurring transactions through Server Actions. The page reads them with `listRecurringTransactions()` from `lib/supabase/queries/recurring-transaction.ts`, which joins each one's account.
 
 | Action | Description |
 |:---|:---|
-| `getRecurringTransactions()` | Fetch all recurring transactions with joined account data |
-| `createRecurringTransaction()` | Create a new subscription (validates payment date is in the future) |
-| `updateRecurringTransaction()` | Update name, amount, frequency, account, or active status |
+| `createRecurringTransaction()` | Create a new subscription (rejects payment dates before today) |
+| `updateRecurringTransaction()` | Update name, description, amount, frequency, account, payment date, or active status |
 | `deleteRecurringTransaction()` | Remove a recurring transaction |
 
 ### Validation Rules
 
-- **Payment date must be in the future**: The `next_run_at` value must be >= today (compared at `startOfDay` granularity)
-- All standard form validations (required fields, numeric amount)
+- **Payment date must be today or later**, compared at `startOfDay` granularity. Both the form and the Server Actions check this
+- `name`, `description`, and account are required (form only)
+- `amount` must be a whole number greater than 0 (the form checks this; the database only requires a value greater than 0)
 - Validation messages are internationalized
 
 ### UI Presentation
 
 Recurring transactions are displayed as a **card grid** (not a table), with each card showing:
-- Subscription name and description
-- Amount and frequency badge
-- Next payment date
-- Active/inactive status
-- Associated account
-- Edit and delete actions
+- Subscription name, description, and a logo from logo.dev (initials when there is no match)
+- Amount, frequency, and associated account
+- Next payment date and the time remaining
+- A switch to activate or pause it
+- A delete button with a confirmation dialog
+
+Click the card to open the edit form.
+
+### Pausing and Resuming
+
+The switch calls `updateRecurringTransaction()` with the stored next payment date, so the date rule applies to it too. If the payment date passed while the subscription was paused, turning it back on fails. Edit the payment date first, then use the switch.
 
 ---
 
@@ -93,7 +98,7 @@ Unauthorized requests receive a `401` response.
 1. Fetch all active recurring transactions where next_run_at <= now
 2. If none are due → return { processed: 0, skipped: 0, errors: 0 }
 3. Collect unique user IDs from due transactions
-4. Fetch the "subscription" category for each user
+4. Fetch the "subscription" category for those users (see the limitation below)
 5. Collect unique account IDs and fetch current balances
 6. For each due recurring transaction:
    a. Look up the user's subscription category ID
@@ -110,14 +115,22 @@ Unauthorized requests receive a `401` response.
 7. Return { processed, skipped, errors }
 ```
 
+### Known Limitation: Multiple Users
+
+Step 4 uses `.single()`, which returns an error unless exactly one row matches. Every user has one `subscription` category by default, so when subscriptions are due for two or more users in the same run, the endpoint returns `500` and processes nothing. The query must return a list before the job can serve more than one user.
+
 ### Error Handling
 
-Each recurring transaction is processed independently. If one fails:
+If a query in steps 1–5 fails, the endpoint returns `500` and processes nothing.
+
+After that, each recurring transaction is processed independently. If one fails:
 - The error is logged to the console
 - The `errors` counter is incremented
 - Processing continues with the remaining transactions
 
-The response always returns a summary:
+The three writes per subscription (insert the transaction, update the balance, advance `next_run_at`) are not atomic. If a later write fails, the earlier ones remain and `next_run_at` does not move, so the next run charges the subscription again.
+
+A completed run returns a summary:
 
 ```json
 {
@@ -154,7 +167,7 @@ function computeNextRunAt(
 }
 ```
 
-The computation is based on the **previous `next_run_at`** value, not the current time. This preserves the original cadence (e.g., if a monthly subscription is set for the 15th, it stays on the 15th).
+The computation is based on the **previous `next_run_at`** value, not the current time. This preserves the original cadence (e.g., if a monthly subscription is set for the 15th, it stays on the 15th). For dates that do not exist in every month, `date-fns` uses the last day of the shorter month, and later runs continue from that day: the 31st becomes the 28th in February and stays on the 28th.
 
 ---
 
@@ -163,12 +176,12 @@ The computation is based on the **previous `next_run_at`** value, not the curren
 ```
 app/(app-layout)/recurring-transactions/
 ├── page.tsx                          # Server Component — fetches and renders
-├── actions.ts                        # CRUD Server Actions
+├── actions.ts                        # Create, update and delete Server Actions
 └── _components/
     ├── header/index.tsx              # Page header with create button
     ├── recurring-transactions-grid/  # Card grid layout
     ├── recurring-transaction-card/   # Individual subscription card
-    └── recurring-transaction-form/   # Create/edit form
+    └── recurring-transaction-form/   # Create/edit form + Zod schema (use-form-schema.ts)
 
 app/api/cron/process-recurring-transactions/
 ├── route.ts                          # CRON endpoint handler
@@ -189,7 +202,8 @@ __tests__/
 
 ## Scheduling Considerations
 
-- The CRON job should be scheduled to run at a regular interval (e.g., every hour or once daily)
+- `vercel.json` schedules the job once a day at 00:00 UTC (`0 0 * * *`). A subscription is therefore charged at the first run after its `next_run_at`, not at that exact time
 - If the CRON job misses a run, due transactions will be picked up on the next execution (since it queries `next_run_at <= now`)
 - Multiple overdue intervals for the same subscription will only create one transaction per CRON run (the next-run-at advances by one interval per execution)
-- Setting up the CRON trigger is external to the application (e.g., Vercel Cron, GitHub Actions, or a third-party scheduler)
+- On other hosts, an external scheduler must call the endpoint; see [deployment.md](deployment.md#self-hosted-deployment)
+- The job does not check whether the account is archived, so subscriptions on archived accounts are still charged
