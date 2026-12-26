@@ -6,7 +6,7 @@ This document covers the authentication system, session management, route protec
 
 ## Overview
 
-FinSanctuary uses **Supabase Auth** with email/password authentication. Sessions are managed via **HTTP-only cookies** using the `@supabase/ssr` package, with **Next.js Middleware** handling session refresh and route protection on every request.
+FinSanctuary uses **Supabase Auth** with two sign-in methods: email/password and **Google OAuth**. Sessions are stored in **cookies** using the `@supabase/ssr` package, with **Next.js Middleware** handling session refresh and route protection on every request.
 
 ---
 
@@ -17,8 +17,10 @@ FinSanctuary uses **Supabase Auth** with email/password authentication. Sessions
 1. User submits full name, email, password, and password confirmation
 2. Client-side validation runs via Zod schema (password strength, email format)
 3. `register` Server Action calls `supabase.auth.signUp()` with email, password, and `full_name` metadata
-4. Supabase creates the user and a linked profile row (via database trigger)
+4. Supabase creates the user; database triggers create the profile row and the default transaction categories (see [database.md](database.md#new-user-triggers))
 5. On success, the user is redirected to `/dashboard`
+
+If email confirmation is enabled in Supabase, there is no session until the user confirms, so middleware sends them from `/dashboard` to `/auth/login`. The app does not show a "check your email" message.
 
 ### Login
 
@@ -27,6 +29,18 @@ FinSanctuary uses **Supabase Auth** with email/password authentication. Sessions
 3. `login` Server Action calls `supabase.auth.signInWithPassword()`
 4. Supabase returns a session; cookies are set automatically
 5. On success, the user is redirected to `/dashboard`
+
+### Google OAuth
+
+The "Continue with Google" button appears on both the login and register pages (`app/auth/_components/card-layout.tsx`).
+
+1. `signInWithGoogle` Server Action calls `supabase.auth.signInWithOAuth()` with `${NEXT_PUBLIC_APP_URL}/auth/callback` as the redirect URL
+2. The user is redirected to Google and signs in
+3. The browser returns to `/auth/callback` with a `code`
+4. The route handler exchanges the code for a session with `supabase.auth.exchangeCodeForSession()`
+5. On success, the user is redirected to the `next` query parameter, or to `/dashboard` when it is absent. If the code is missing or the exchange fails, they are redirected to `/auth/login` without an error message
+
+First-time Google users get a profile row from the same trigger, using the name and picture from their Google account. For setup, see [deployment.md](deployment.md#3-configure-auth).
 
 ### Logout
 
@@ -38,7 +52,7 @@ FinSanctuary uses **Supabase Auth** with email/password authentication. Sessions
 
 ## Password Requirements
 
-Validated on both client and server side:
+Validated in the browser by the login and registration forms:
 
 | Rule | Regex / Constraint |
 |:---|:---|
@@ -48,6 +62,8 @@ Validated on both client and server side:
 | At least one digit | `/\d/` |
 | At least one special character | `/[!@#$%^&*]/` |
 | Passwords must match (registration) | `.refine()` comparison |
+
+The Server Actions do not repeat these checks. On the server, only the password policy configured in Supabase Auth applies.
 
 All validation messages are internationalized through the `validation` message namespace.
 
@@ -61,13 +77,13 @@ The `@supabase/ssr` package manages sessions via cookies. Different Supabase cli
 
 | Client | Cookie Access | Context |
 |:---|:---|:---|
-| `createClient()` (server) | Read-only cookies | Server Components |
-| `createActionClient()` | Read/write cookies | Server Actions |
-| `createBrowserClient()` | Browser cookie store | Client Components |
+| `createClient()` in `server.ts` | Read-only cookies | `requireUser()`, landing page |
+| `createActionClient()` in `actions.ts` | Read/write cookies | Server Actions, query functions, OAuth callback |
+| `createClient()` in `client.ts` | Browser cookie store | Client Components (not used yet) |
 
 ### Middleware Session Refresh
 
-`middleware.ts` runs on every request (except static assets) and calls `updateSession()`:
+`middleware.ts` runs on every request except Next.js static files, optimized images, the favicon, and common image formats. It calls `updateSession()`:
 
 ```
 Request → Middleware → Check session → Refresh if needed → Continue
@@ -76,9 +92,9 @@ Request → Middleware → Check session → Refresh if needed → Continue
 The middleware:
 1. Creates a Supabase client with cookie read/write access
 2. Calls `supabase.auth.getUser()` to verify and refresh the session
-3. Copies refreshed session cookies from the response to the actual response
+3. Writes refreshed session cookies to the response, including redirect responses
 
-This ensures tokens are refreshed before they expire, preventing stale sessions.
+> Next.js 16 deprecates the `middleware` file name in favor of `proxy`. The file still works; `node_modules/next/dist/docs/` describes the migration.
 
 ---
 
@@ -88,14 +104,14 @@ Routes are categorized into two groups:
 
 ### Guest-Only Paths
 
-Redirect authenticated users to `/dashboard`:
+Authenticated users are redirected to `/dashboard`:
 - `/` (landing page)
 - `/auth/login`
 - `/auth/register`
 
 ### Protected Paths
 
-Redirect unauthenticated users to `/auth/login`:
+Unauthenticated users are redirected to `/auth/login`:
 - `/dashboard`
 - `/transactions`
 - `/accounts`
@@ -103,7 +119,9 @@ Redirect unauthenticated users to `/auth/login`:
 - `/savings`
 - `/recurring-transactions`
 - `/analytics`
-- `/settings` (and all sub-routes)
+- `/settings`
+
+Sub-routes are protected too. A new authenticated route must be added to `PROTECTED_PATH_PREFIXES` in `lib/supabase/middleware.ts`. `/auth/callback` is in neither group.
 
 ### Protection Logic
 
@@ -129,7 +147,7 @@ export async function requireUser() {
 }
 ```
 
-This is called in Server Actions and query functions to ensure the user is authenticated before accessing data.
+Reads and inserts call this before accessing data. The update and delete actions for accounts, recurring transactions, and transaction categories do not call it; they rely on the session cookie and RLS.
 
 ---
 
@@ -140,19 +158,26 @@ The `profiles` table is linked 1:1 with Supabase Auth users. Profile data is fet
 ```typescript
 async function getLoggedUserProfile() {
   const supabase = await createActionClient()
-  const { data } = await supabase.auth.getUser()
+  const { data, error } = await supabase.auth.getUser()
 
-  const { data: profileData } = await supabase
+  if (error || !data.user) {
+    redirect("/auth/login")
+  }
+
+  const { data: profileData, error: profileError } = await supabase
     .from("profiles")
     .select("*")
     .eq("id", data.user.id)
     .single()
+  if (profileError) {
+    throw profileError
+  }
 
   return { loggedUserDetails: profileData, user: data.user }
 }
 ```
 
-The profile is used in the sidebar user dropdown to display the user's name and avatar.
+The profile supplies the name and avatar in the sidebar user menu, and the total budget on the budgets page. The Settings > Profile page is a placeholder, so users cannot edit their profile in the app yet.
 
 ---
 
@@ -160,8 +185,8 @@ The profile is used in the sidebar user dropdown to display the user's name and 
 
 | Area | Implementation |
 |:---|:---|
-| Password hashing | Handled by Supabase Auth (bcrypt) |
-| Session storage | HTTP-only cookies (not accessible via JS) |
+| Password hashing | Handled by Supabase Auth |
+| Session storage | Cookies with `SameSite=Lax`. They are not `HttpOnly` (the `@supabase/ssr` default), so JavaScript on the page can read them |
 | Token refresh | Automatic via middleware on every request |
 | Data isolation | Row Level Security on all tables |
 | Admin operations | Service Role Key restricted to server-only CRON |
@@ -173,11 +198,13 @@ The profile is used in the sidebar user dropdown to display the user's name and 
 
 ```
 app/auth/
-├── actions.ts               # login, register, logout Server Actions
+├── actions.ts               # login, register, logout, signInWithGoogle Server Actions
+├── callback/route.ts        # OAuth callback: exchanges the code for a session
+├── layout.tsx               # Centered card layout
 ├── login/page.tsx            # Login form (Client Component)
 ├── register/page.tsx         # Registration form (Client Component)
 └── _components/
-    └── card-layout.tsx       # Shared auth page card wrapper
+    └── card-layout.tsx       # Shared card content + Google button
 
 lib/
 ├── require-user.ts           # Auth guard utility
@@ -187,5 +214,5 @@ lib/
     ├── actions.ts             # Server Action client
     └── client.ts              # Browser client
 
-middleware.ts                  # Next.js edge middleware entry point
+middleware.ts                  # Next.js middleware entry point
 ```

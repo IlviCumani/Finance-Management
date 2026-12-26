@@ -6,7 +6,9 @@ This document covers the transaction system, including types, balance mechanics,
 
 ## Overview
 
-Transactions are the core data entity of FinSanctuary. Every financial event — earning income, spending money, moving funds between accounts, or paying a subscription — is recorded as a transaction. Each transaction automatically updates the associated account balance(s).
+Transactions are the core data entity of FinSanctuary. Every financial event — earning income, spending money, moving funds between accounts, or paying a subscription — is recorded as a transaction. Creating or deleting a transaction updates the associated account balance(s).
+
+Transactions cannot be edited. To correct one, delete it and create it again.
 
 ---
 
@@ -23,6 +25,8 @@ Transactions are the core data entity of FinSanctuary. Every financial event —
 
 ## Creating Transactions
 
+The user does not choose a type directly: the form sends the type of the selected category.
+
 Transaction creation is handled by the `createTransaction` Server Action, which delegates to two specialized helpers based on whether a destination account is specified:
 
 ### Non-Transfer Transactions (Income / Expense)
@@ -38,6 +42,8 @@ Flow: `createNonTransferTransaction()`
 5. Insert the transaction record
 6. Revalidate the `/transactions` path
 
+> A `transfer` without a destination account also takes this path, because the action only checks for `toAccountId`, and the form does not require it. The source account is debited and no account is credited.
+
 ### Transfer Transactions
 
 Flow: `createTransferTransaction()`
@@ -52,29 +58,37 @@ Flow: `createTransferTransaction()`
 6. Insert the transaction record with `transferred_to_account_id` set
 7. Revalidate the `/transactions` path
 
+The same amount is debited and credited. There is no currency conversion when the accounts use different currencies.
+
 ---
 
 ## Deleting Transactions
 
-Deletion reverses the balance effect:
+Deletion reverses the balance effect. The current balances come from the `Transaction` object that the client sends, not from a new database read.
 
 ### Non-Transfer Deletion
 
-1. Fetch the source account's current balance
+1. Read the source account's balance from the transaction object
 2. Reverse the balance change:
-   - **Income**: `currentBalance - amount`
    - **Expense**: `currentBalance + amount`
+   - **Any other type**: `currentBalance - amount`
 3. Update the account balance
 4. Delete the transaction record
 
 ### Transfer Deletion
 
-1. Fetch both account balances
+1. Read both account balances from the transaction object
 2. Reverse both balance changes:
    - **Source**: `currentBalance + amount`
    - **Destination**: `currentBalance - amount`
 3. Update both account balances
 4. Delete the transaction record
+
+Transfer deletion requires a destination account. It fails for transfers that have none, including those whose destination account was deleted.
+
+### Subscription Transactions
+
+The table disables the actions menu for `subscription` transactions, so users cannot delete them. `deleteTransaction` itself does not reject them, and its non-transfer path would subtract the amount again instead of returning it. Fix that before enabling the action in the UI.
 
 ---
 
@@ -82,7 +96,7 @@ Deletion reverses the balance effect:
 
 The `getTransactions` Server Action:
 
-1. Queries all transactions for the current user
+1. Queries all transactions for the current user, newest first by `created_at`
 2. Extracts unique account IDs (source + destination)
 3. Batch-fetches all referenced accounts via `getAccountsByIds()`
 4. Batch-fetches all referenced categories via `getTransactionCategoriesByIds()`
@@ -104,7 +118,7 @@ Each transaction is linked to a category. Categories are typed:
 | `transfer` | Transfer transactions |
 | `subscription` | Recurring transaction auto-processing |
 
-Users manage categories in **Settings > Transaction Categories** with full CRUD operations. System-provided categories (`is_system = true`) serve as defaults and cannot be deleted.
+Users manage `income`, `expense`, and `transfer` categories in **Settings > Transaction Categories**. System-provided categories (`is_system = true`) serve as defaults and cannot be edited or deleted in the UI. A category that is used by a transaction cannot be deleted. See [database.md](database.md#transaction_categories).
 
 ---
 
@@ -113,10 +127,13 @@ Users manage categories in **Settings > Transaction Categories** with full CRUD 
 The transactions page displays a data table built with **TanStack Table**:
 
 - Column definitions in `get-columns.tsx`
-- Sorting and filtering support
-- Responsive layout
-- Action buttons for edit and delete
-- Type-aware formatting (amounts, dates, category badges)
+- Search across columns, applied with Enter or the search button
+- Show or hide columns
+- Client-side pagination (10, 20, 50, or 100 rows)
+- Delete action with a confirmation dialog
+- Color-coded type badges, formatted dates, and "source → destination" for transfers
+
+There is no column sorting. Amounts are shown as plain numbers without a currency.
 
 ---
 
@@ -124,10 +141,18 @@ The transactions page displays a data table built with **TanStack Table**:
 
 The transaction form adapts based on the selected type:
 
-- **Income / Expense**: Shows source account, category, amount, date, description
-- **Transfer**: Additionally shows destination account picker
+- **Income / Expense**: Shows name, amount, category, account, date, description
+- **Transfer**: Additionally shows a destination account picker, which excludes the source account
 
-Forms use **React Hook Form** with **Zod** validation. All labels and validation messages are internationalized.
+Subscription categories and archived accounts are not offered.
+
+Validation rules:
+
+- `name`, category, and account are required; `description` is optional
+- `amount` must be a whole number greater than 0
+- The date cannot be in the future
+
+The form uses **React Hook Form** with **Zod**. These rules run only in the browser; the Server Action does not repeat them. All labels and validation messages are internationalized.
 
 ---
 
@@ -146,7 +171,8 @@ app/(app-layout)/transactions/
     │   ├── index.tsx               # TanStack Table wrapper
     │   └── get-columns.tsx         # Column definitions
     └── transactions-form/
-        └── index.tsx               # Create/edit form (React Hook Form + Zod)
+        ├── index.tsx               # Create form (React Hook Form)
+        └── use-form-schema.ts      # Zod schema with translated messages
 ```
 
 ---
@@ -156,8 +182,11 @@ app/(app-layout)/transactions/
 Account balances are updated **synchronously within the same Server Action** as the transaction mutation. This means:
 
 - No database triggers are used for balance updates
-- Balance consistency depends on the Server Action completing successfully
-- If a balance update fails, the transaction insert is skipped (early return with error)
-- `revalidatePath()` ensures the UI reflects the latest state after mutation
+- If a balance update fails, the action returns an error and does not write the transaction
+- `revalidatePath("/transactions")` refreshes the transactions page
 
-This design trades the atomicity of database triggers for simpler, more debuggable application-level logic.
+The steps are separate database calls and are not atomic:
+
+- If the balance update succeeds but the insert or delete fails, the balance stays changed and nothing rolls it back
+- In a transfer, one account can be updated without the other
+- Two simultaneous changes to the same account can overwrite each other's balance

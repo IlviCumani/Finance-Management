@@ -11,7 +11,7 @@ Budgets help users plan and monitor monthly spending. FinSanctuary uses a **two-
 1. **Total budget** — a monthly spending cap stored on the user's profile (`profiles.total_budget`)
 2. **Budget categories** — named groups with individual limits, each linked to one or more expense transaction categories
 
-Spending is computed **server-side** from expense transactions in the **current calendar month**. Progress bars and warning badges reflect utilization against each limit. No separate budget ledger is maintained — amounts are derived live from transaction data.
+Spending is computed **server-side** from expense transactions in the **current calendar month**. Progress bars show utilization against each limit, and category cards add warning badges. No separate budget ledger is maintained — amounts are derived live from transaction data.
 
 ---
 
@@ -63,22 +63,24 @@ Flow inside `getBudgetsCategories()`:
    c. Sum matching transaction amounts into `amount`
 5. Return mapped `BudgetCategory` objects with computed spend
 
-Only **expense** transactions contribute to budget utilization. Income, transfers, and subscription charges use other transaction types and are excluded unless categorized as expenses.
+Only transactions of type `expense` contribute to budget utilization. Income, transfers, and **subscription charges** are excluded. The dashboard, in contrast, counts subscriptions as expenses, so its monthly total can be higher than the spend shown here.
+
+The month boundaries use the server's time zone. Amounts are summed without currency conversion.
 
 ---
 
 ## Progress & Warning Thresholds
 
-Both the total budget card and individual category cards share the same utilization logic:
+The total budget card and the category cards use the same thresholds. Only category cards show badges:
 
-| Utilization | Progress Bar | Badge |
+| Utilization | Progress Bar | Badge (category cards) |
 |:---|:---|:---|
 | `< 80%` | Default | — |
-| `80% – 99%` | Amber | **Near Limit** |
+| `80%` to below `100%` | Amber | **Near Limit** |
 | `100%` | Muted | — |
 | `> 100%` | Red | **Over Limit** |
 
-The remaining label shows `"left"` when under budget and `"over limit"` when spend exceeds the limit.
+On category cards, the remaining amount is labeled `"left"`, or `"over limit"` when spend exceeds the limit. The total budget card uses `"Remaining"` and its own over-limit label.
 
 ---
 
@@ -102,13 +104,17 @@ All mutations call `revalidatePath("/budgets")` so the page reflects the latest 
 
 - `name` — required
 - `description` — required
-- `budgetLimit` — required, numeric, must be greater than 0
+- `budgetLimit` — required, whole number, must be greater than 0
 - `budgetLimit` — must be **less than** the user's total budget
-- `transactionCategoryIds` — at least one expense category required
+- `transactionCategoryIds` — at least one expense category required, and none already linked to another budget category
+
+The form and the Server Actions share this schema from `lib/budget/budget-category-validation.ts`. The check for already-linked categories runs on the server; the form avoids the conflict by not offering those categories.
+
+The total budget must be set first: while it is `0`, no category limit can be below it.
 
 **Total budget form**:
 
-- `totalBudget` — required, numeric, must be greater than 0
+- `totalBudget` — required, whole number, must be greater than 0 (checked in the form only)
 
 Validation messages are displayed inline via form field state. Success and error toasts use Sonner.
 
@@ -181,20 +187,29 @@ app/(app-layout)/budgets/
     │   ├── total-budget-card.tsx         # Total budget summary card
     │   ├── budget-card.tsx               # Individual category card with progress
     │   └── add-budget-category-card.tsx  # Create-new card trigger
-    ├── budget-category-form/index.tsx    # Create/edit category form (RHF + Zod)
-    └── total-budget-form/index.tsx       # Total budget form
+    ├── budget-category-form/
+    │   ├── index.tsx                     # Create/edit category form (RHF)
+    │   └── use-form-schema.ts            # Shared Zod schema with translated messages
+    └── total-budget-form/
+        ├── index.tsx                     # Total budget form (RHF)
+        └── use-form-schema.ts            # Zod schema with translated messages
+
+lib/budget/
+└── budget-category-validation.ts         # Validation shared by the form and Server Actions
 
 types/budget/
 └── budget-types.ts                       # BudgetCategory + BudgetCategory_Response types
 
 components/page-status/loading/
 └── grid-loading-layout.tsx               # Shared skeleton components used by loading.tsx
+
+__tests__/budgets/                        # Actions, validation, and utilization tests
 ```
 
 ---
 
 ## Design Notes
 
-- **Computed spend, not stored totals** — budget utilization always reflects the current month's transactions. Deleting or editing a transaction automatically affects budget progress on the next page load or revalidation.
-- **Total budget as ceiling** — category limits must stay below the total budget, enforcing that allocated category budgets do not exceed the user's declared monthly cap.
+- **Computed spend, not stored totals** — budget utilization always reflects the current month's transactions. Creating or deleting a transaction affects budget progress the next time the budgets page loads.
+- **Total budget as ceiling** — each category limit must be below the total budget when it is saved. The sum of all limits is not checked, and lowering the total budget later does not re-check existing limits.
 - **Exclusive category mapping** — linking an expense category to one budget category removes it from the pool available to other budgets, preventing double-counting across categories.

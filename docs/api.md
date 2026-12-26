@@ -8,8 +8,8 @@ This document covers all Server Actions, API routes, and the data access layer.
 
 FinSanctuary does not have a traditional REST API. Instead, it uses:
 
-- **Next.js Server Actions** (`"use server"`) for all mutations and data fetching
-- **One API route** for CRON-triggered recurring transaction processing
+- **Next.js Server Actions** (`"use server"`) for mutations and most route-level reads
+- **Two route handlers**: the CRON endpoint for recurring transactions and the OAuth callback
 - **Reusable query functions** in `lib/supabase/queries/` for cross-module reads
 
 ---
@@ -22,8 +22,9 @@ FinSanctuary does not have a traditional REST API. Instead, it uses:
 
 | Action | Parameters | Returns | Description |
 |:---|:---|:---|:---|
-| `login(formData)` | `FormData` with `email`, `password` | `{ error?: string }` | Sign in with email/password |
-| `register(formData)` | `FormData` with `email`, `password`, `fullName` | `{ error?: string }` | Create a new account |
+| `login(formData)` | `FormData` with `email`, `password` | Redirects to `/dashboard`, or `{ error: string }` | Sign in with email/password |
+| `register(formData)` | `FormData` with `email`, `password`, `fullName` | Redirects to `/dashboard`, or `{ error: string }` | Create a new account |
+| `signInWithGoogle()` | — | Redirects to Google, or `{ error: string }` | Start the Google OAuth flow |
 | `logout()` | — | Redirects to `/auth/login` | Sign out and clear session |
 
 ---
@@ -34,10 +35,12 @@ FinSanctuary does not have a traditional REST API. Instead, it uses:
 
 | Action | Parameters | Returns | Description |
 |:---|:---|:---|:---|
-| `getAccounts()` | — | `{ data?: Array<Account>, error?: string }` | Fetch all non-archived accounts |
+| `getAccounts()` | — | `{ data?: Array<Account>, error?: string }` | Fetch all accounts, **including archived ones** |
 | `createAccount(formData)` | `FormData` with `name`, `currentBalance`, `currency` | `{ success?: boolean, error?: string }` | Create a new account |
-| `updateAccount(formData)` | `FormData` with `id`, `name`, `currency`, `isArchived` | `{ success?: boolean, error?: string }` | Update account details or archive |
-| `deleteAccount(id)` | `string` | `{ success?: boolean, error?: string }` | Permanently delete an account |
+| `updateAccount(formData)` | `FormData` with `id`, `name`, `currency`, `isArchived` | `{ success?: boolean, error?: string }` | Update account details or archive. The balance cannot be changed |
+| `deleteAccount(id)` | `string` | `{ success?: boolean, error?: string }` | Permanently delete an account **with its transactions and recurring transactions** |
+
+See [accounts.md](accounts.md) for archiving and deletion behavior.
 
 ---
 
@@ -51,18 +54,22 @@ FinSanctuary does not have a traditional REST API. Instead, it uses:
 | `createTransaction(formData)` | `FormData` (see below) | `{ success?: boolean, error?: string }` | Create a transaction (delegates to transfer or non-transfer helper) |
 | `deleteTransaction(transaction)` | `Transaction` object | `{ success?: boolean, error?: string }` | Delete a transaction and reverse balance changes |
 
+There is no update action. See [transactions.md](transactions.md) for balance handling.
+
 **`createTransaction` FormData fields:**
 
 | Field | Type | Required | Description |
 |:---|:---|:---|:---|
 | `name` | `string` | Yes | Transaction name |
-| `amount` | `string` | Yes | Transaction amount |
+| `amount` | `string` | Yes | Transaction amount, greater than 0 |
 | `accountId` | `string` | Yes | Source account ID |
 | `transactionCategoryId` | `string` | Yes | Category ID |
 | `transactionDate` | `string` | Yes | ISO date string |
-| `transactionType` | `string` | Yes | `income`, `expense`, `transfer`, or `subscription` |
+| `transactionType` | `string` | Yes | `income`, `expense`, or `transfer`, taken from the selected category. `subscription` is written only by the CRON job |
 | `description` | `string` | No | Optional notes |
-| `toAccountId` | `string` | No | Destination account (triggers transfer flow) |
+| `toAccountId` | `string` | For transfers | Destination account (triggers transfer flow). If it is missing, a transfer only debits the source account |
+
+The action does not validate these fields; the form does.
 
 ---
 
@@ -85,8 +92,8 @@ FinSanctuary does not have a traditional REST API. Instead, it uses:
 | `amount` | `string` | Yes | Charge amount |
 | `frequency` | `string` | Yes | `daily`, `weekly`, `monthly`, `quarterly`, `yearly` |
 | `accountId` | `string` | Yes | Account to charge |
-| `paymentDate` | `string` | Yes | Next payment date (must be in the future) |
-| `description` | `string` | No | Optional notes |
+| `paymentDate` | `string` | Yes | Next payment date (today or later) |
+| `description` | `string` | No | Notes (the form requires them) |
 
 **`updateRecurringTransaction` additional fields:**
 
@@ -104,9 +111,9 @@ FinSanctuary does not have a traditional REST API. Instead, it uses:
 | Action | Parameters | Returns | Description |
 |:---|:---|:---|:---|
 | `getTransactionCategories()` | — | `{ data?: Array<TransactionCategory>, error?: string }` | Fetch all categories for the user |
-| `createTransactionCategory(formData)` | `FormData` with `name`, `type` | `{ success?: boolean, error?: string }` | Create a custom category |
+| `createTransactionCategory(formData)` | `FormData` with `name`, `type` | `{ success?: boolean, error?: string }` | Create a custom category (`income`, `expense`, or `transfer`) |
 | `updateTransactionCategory(formData)` | `FormData` with `id`, `name`, `type` | `{ success?: boolean, error?: string }` | Update a category |
-| `deleteTransactionCategory(id)` | `string` | `{ success?: boolean, error?: string }` | Delete a category |
+| `deleteTransactionCategory(id)` | `string` | `{ success?: boolean, error?: string }` | Delete a category. Fails if a transaction uses it |
 
 ---
 
@@ -128,9 +135,11 @@ FinSanctuary does not have a traditional REST API. Instead, it uses:
 |:---|:---|:---|:---|
 | `name` | `string` | Yes | Budget category name |
 | `description` | `string` | Yes | Budget category description |
-| `budgetLimit` | `string` | Yes | Monthly limit (numeric string, must be less than total budget) |
-| `transactionCategoryIds` | `string` (repeatable) | Yes | One or more expense category IDs |
+| `budgetLimit` | `string` | Yes | Monthly limit (whole number greater than 0 and less than the total budget) |
+| `transactionCategoryIds` | `string` (repeatable) | Yes | One or more category IDs that are not linked to another budget category |
 | `id` | `string` | Update only | Budget category ID |
+
+The create and update actions validate these fields on the server.
 
 See [budgets.md](budgets.md) for spending computation and UI details.
 
@@ -142,11 +151,33 @@ See [budgets.md](budgets.md) for spending computation and UI details.
 
 | Action | Description |
 |:---|:---|
-| `setLocale(locale)` | Set the user's preferred locale via cookie |
+| `setLocaleCookie(locale)` | Store the preferred locale in the `locale` cookie for one year and revalidate the whole app. Ignores unsupported locales |
 
 ---
 
-## API Routes
+## Dashboard Data
+
+**File**: `app/(app-layout)/dashboard/actions.ts`
+
+| Function | Returns | Description |
+|:---|:---|:---|
+| `getDashboardData()` | Totals, chart data, and this month's subscriptions | Loads accounts and six months of transactions, then computes every dashboard figure |
+
+This file has no `"use server"` directive. It is a server-side function called by the dashboard's Server Component, not a Server Action. See [dashboard.md](dashboard.md).
+
+---
+
+## Route Handlers
+
+### OAuth Callback
+
+```
+GET /auth/callback?code=<code>&next=<path>
+```
+
+**File**: `app/auth/callback/route.ts`
+
+Exchanges the OAuth `code` for a session, then redirects to `next` (default `/dashboard`). Redirects to `/auth/login` if the code is missing or invalid.
 
 ### Process Recurring Transactions (CRON)
 
@@ -179,6 +210,8 @@ GET /api/cron/process-recurring-transactions
 }
 ```
 
+The endpoint currently returns `500` when subscriptions are due for more than one user.
+
 See [subscriptions.md](subscriptions.md) for the full processing pipeline.
 
 ---
@@ -195,9 +228,12 @@ Reusable query functions in `lib/supabase/queries/` are used by multiple modules
 |:---|:---|:---|:---|
 | `getAccounts()` | — | `{ data?: Array<Account>, error?: string }` | Fetch all non-archived accounts |
 | `getAccountById(id)` | `string` | `{ data?: Account, error?: string }` | Fetch a single account |
-| `getAccountsByIds(ids)` | `Array<string>` | `{ data?: Array<Account>, error?: string }` | Batch fetch accounts by IDs |
+| `getAccountsByIds(ids)` | `Array<string>` | `{ data?: Array<Account>, error?: string }` | Batch fetch accounts by IDs, including archived ones |
+| `getActiveAndInactiveAccounts()` | — | `{ data?: Array<Account>, error?: string }` | Fetch all accounts, including archived ones (used by the dashboard) |
 
-### Transaction Category Queries
+`getAccounts()` here and `getAccounts()` in `accounts/actions.ts` share a name but differ: this one excludes archived accounts and is used for account pickers.
+
+### Transaction and Category Queries
 
 **File**: `lib/supabase/queries/transaction.ts`
 
@@ -206,7 +242,8 @@ Reusable query functions in `lib/supabase/queries/` are used by multiple modules
 | `getTransactionCategories()` | — | `{ data?: Array<TransactionCategory>, error?: string }` | Fetch all categories |
 | `getTransactionCategoryById(id)` | `string` | `{ data?: TransactionCategory, error?: string }` | Fetch a single category |
 | `getTransactionCategoriesByIds(ids)` | `Array<string>` | `{ data?: Array<TransactionCategory>, error?: string }` | Batch fetch categories |
-| `getTransactionsByDateRange(startDate, endDate)` | `string`, `string` | `{ data?: Array<Transaction>, error?: string }` | Fetch transactions within a date range (used by budgets) |
+| `getTransactionsByDateRange(startDate, endDate)` | `string`, `string` | `{ data?: Array<Transaction>, error?: string }` | Fetch transactions within a date range (used by budgets and the dashboard) |
+| `mapTransactions(rows)` | `Array<Transaction_Response>` | `{ data?: Array<Transaction>, error?: string }` | Convert database rows to `Transaction` objects with joined accounts and categories |
 
 ### User Profile Query
 
@@ -214,7 +251,7 @@ Reusable query functions in `lib/supabase/queries/` are used by multiple modules
 
 | Function | Returns | Description |
 |:---|:---|:---|
-| `getLoggedUserProfile()` | `{ loggedUserDetails, user }` | Fetch authenticated user's profile data |
+| `getLoggedUserProfile()` | `{ loggedUserDetails, user }` | Fetch the signed-in user's `profiles` row and auth user. `loggedUserDetails` keeps the snake_case column names. Redirects to `/auth/login` without a session |
 
 ---
 
@@ -222,16 +259,16 @@ Reusable query functions in `lib/supabase/queries/` are used by multiple modules
 
 | Factory | File | Use Case |
 |:---|:---|:---|
-| `createClient()` | `lib/supabase/server.ts` | Server Components (read-only cookies) |
-| `createActionClient()` | `lib/supabase/actions.ts` | Server Actions (read/write cookies) |
+| `createClient()` | `lib/supabase/server.ts` | `requireUser()` and the landing page (read-only cookies) |
+| `createActionClient()` | `lib/supabase/actions.ts` | Server Actions, query functions, OAuth callback (read/write cookies) |
 | `createAdminClient()` | `lib/supabase/admin.ts` | CRON endpoints (service role key, bypasses RLS) |
-| `createBrowserClient()` | `lib/supabase/client.ts` | Client Components (browser cookie store) |
+| `createClient()` | `lib/supabase/client.ts` | Client Components (browser cookie store); not used yet |
 
 ---
 
 ## Response Pattern
 
-All Server Actions follow a consistent response pattern:
+Apart from the auth actions, which redirect on success, Server Actions follow this pattern:
 
 ```typescript
 // Success (read)
@@ -241,10 +278,10 @@ All Server Actions follow a consistent response pattern:
 { success: true }
 
 // Error
-{ error: "Human-readable error message" }
+{ error: "Error message" }
 ```
 
-Error messages are internationalized where possible using `getTranslations()` from `next-intl/server`.
+Validation errors are translated. Database errors are returned as Supabase reports them, in English; the translated text is only a fallback for an empty message.
 
 ---
 
@@ -256,13 +293,13 @@ Client Component (form submit)
         ▼
 Server Action ("use server")
         │
-        ├── requireUser()  →  Auth check
-        │
         ├── createActionClient()  →  Supabase with user session
+        │
+        ├── requireUser()  →  Auth check (most actions; the rest rely on RLS)
         │
         ├── Database mutation (insert/update/delete)
         │
-        ├── revalidatePath()  →  Refresh server-rendered data
+        ├── revalidatePath()  →  Refresh the action's own route
         │
         └── Return { success } or { error }
 ```
