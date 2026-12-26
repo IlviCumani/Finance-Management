@@ -1,0 +1,179 @@
+/**
+ * An in-memory stand-in for the Supabase query builder, for tests that need
+ * to check what was written (balances, owners) rather than which methods were
+ * called. Supports the subset the app uses: select (with a column list),
+ * insert, update, delete, eq, in, gte, lte, order, single, maybeSingle and
+ * overrideTypes.
+ */
+
+type Row = Record<string, unknown>
+type Operation = "select" | "insert" | "update" | "delete"
+type Response = { data: unknown; error: { message: string } | null }
+
+export type FakeSupabase = ReturnType<typeof createFakeSupabase>
+
+export function createFakeSupabase(seed: Record<string, Array<Row>> = {}) {
+  const tables = new Map<string, Array<Row>>(
+    Object.entries(structuredClone(seed))
+  )
+  const failures: Array<{
+    table: string
+    operation: Operation
+    message: string
+  }> = []
+  let nextId = 1
+
+  function rows(table: string): Array<Row> {
+    if (!tables.has(table)) {
+      tables.set(table, [])
+    }
+    return tables.get(table)!
+  }
+
+  function takeFailure(table: string, operation: Operation) {
+    const index = failures.findIndex(
+      (f) => f.table === table && f.operation === operation
+    )
+    return index === -1 ? null : failures.splice(index, 1)[0]
+  }
+
+  function from(table: string) {
+    let operation: Operation = "select"
+    let columns: Array<string> | null = null
+    let values: Row = {}
+    let cardinality: "many" | "single" | "maybeSingle" = "many"
+    let ordering: { column: string; ascending: boolean } | null = null
+    const filters: Array<(row: Row) => boolean> = []
+
+    function execute(): Response {
+      const failure = takeFailure(table, operation)
+      if (failure) {
+        return { data: null, error: { message: failure.message } }
+      }
+
+      const all = rows(table)
+      const matches = all.filter((row) => filters.every((f) => f(row)))
+
+      if (operation === "insert") {
+        all.push({ id: `${table}-${nextId++}`, ...values })
+        return { data: null, error: null }
+      }
+      if (operation === "update") {
+        for (const row of matches) Object.assign(row, values)
+        return { data: null, error: null }
+      }
+      if (operation === "delete") {
+        tables.set(
+          table,
+          all.filter((row) => !matches.includes(row))
+        )
+        return { data: null, error: null }
+      }
+
+      const sorted = ordering ? sortRows(matches, ordering) : matches
+      const projected = sorted.map((row) => project(row, columns))
+
+      if (cardinality === "many") {
+        return { data: projected, error: null }
+      }
+      if (projected.length === 1) {
+        return { data: projected[0], error: null }
+      }
+      if (projected.length === 0 && cardinality === "maybeSingle") {
+        return { data: null, error: null }
+      }
+      return {
+        data: null,
+        error: { message: `Expected one row, found ${projected.length}` },
+      }
+    }
+
+    const builder = {
+      select(columnList = "*") {
+        columns =
+          columnList === "*"
+            ? null
+            : columnList.split(",").map((column) => column.trim())
+        return builder
+      },
+      insert(row: Row) {
+        operation = "insert"
+        values = row
+        return builder
+      },
+      update(row: Row) {
+        operation = "update"
+        values = row
+        return builder
+      },
+      delete() {
+        operation = "delete"
+        return builder
+      },
+      eq(column: string, value: unknown) {
+        filters.push((row) => row[column] === value)
+        return builder
+      },
+      in(column: string, list: Array<unknown>) {
+        filters.push((row) => list.includes(row[column]))
+        return builder
+      },
+      gte(column: string, value: string) {
+        filters.push((row) => String(row[column]) >= value)
+        return builder
+      },
+      lte(column: string, value: string) {
+        filters.push((row) => String(row[column]) <= value)
+        return builder
+      },
+      order(column: string, { ascending = true } = {}) {
+        ordering = { column, ascending }
+        return builder
+      },
+      single() {
+        cardinality = "single"
+        return builder
+      },
+      maybeSingle() {
+        cardinality = "maybeSingle"
+        return builder
+      },
+      overrideTypes() {
+        return builder
+      },
+      then<T>(resolve: (response: Response) => T, reject?: (e: unknown) => T) {
+        return Promise.resolve().then(execute).then(resolve, reject)
+      },
+    }
+
+    return builder
+  }
+
+  return {
+    /** Pass this where the app expects a Supabase client. */
+    client: { from },
+    /** The current rows of a table, for assertions. */
+    rows: (table: string) => structuredClone(rows(table)),
+    row: (table: string, id: string) =>
+      structuredClone(rows(table).find((row) => row.id === id)),
+    /** Makes the next `operation` on `table` fail with `message`. */
+    failNext(table: string, operation: Operation, message: string) {
+      failures.push({ table, operation, message })
+    },
+  }
+}
+
+function project(row: Row, columns: Array<string> | null): Row {
+  if (!columns) return { ...row }
+  return Object.fromEntries(columns.map((column) => [column, row[column]]))
+}
+
+function sortRows(
+  rows: Array<Row>,
+  { column, ascending }: { column: string; ascending: boolean }
+): Array<Row> {
+  return [...rows].sort((a, b) => {
+    const order = String(a[column]).localeCompare(String(b[column]))
+    return ascending ? order : -order
+  })
+}

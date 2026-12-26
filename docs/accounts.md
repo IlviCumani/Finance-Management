@@ -64,15 +64,15 @@ The table shows name, balance, currency, archived switch, creation date, and las
 app/(app-layout)/accounts/
 ├── page.tsx                    # Fetches and renders accounts
 ├── loading.tsx                 # Loading skeleton
-├── actions.ts                  # getAccounts, createAccount, updateAccount, deleteAccount
+├── actions.ts                  # createAccount, updateAccount, deleteAccount
 └── _components/
     ├── header/index.tsx        # Page header with create button
     ├── account-table/          # Table and column definitions
     └── accounts-form/index.tsx # Create/edit form with its Zod schema
 
-lib/supabase/queries/account.ts # Shared reads; getAccounts() here excludes archived accounts
+lib/supabase/queries/account.ts # listAccounts({ includeArchived }), getAccountsByIds, toAccount
 types/account/account-types.ts  # Account and Account_Response
-__tests__/accounts/             # Server Action tests
+__tests__/accounts/             # Server Action and query tests
 ```
 
 See [api.md](api.md#account-actions) for the action signatures and [transactions.md](transactions.md) for how balances change.

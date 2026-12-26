@@ -3,7 +3,7 @@
 Personal finance app: accounts, transactions, recurring transactions, budgets and a dashboard.
 Next.js 16 App Router, React 19, strict TypeScript, Supabase (Postgres, Auth, RLS), Tailwind v4, shadcn/ui, next-intl.
 
-There is no separate backend. Reads happen in Server Components, mutations in Server Actions. The only API route is the recurring-transactions cron.
+There is no separate backend. Server Components call the read functions in `lib/supabase/queries/`, and mutations happen in Server Actions. The only API route is the recurring-transactions cron.
 
 `savings`, `analytics`, and the settings pages `profile`, `preferences`, `security` and `notifications` are placeholders that render `UnderDevelopment`.
 
@@ -77,9 +77,11 @@ Remove entries from this list once they are fixed.
 
 ## Where things go
 
-- `app/(app-layout)/<feature>/`: `page.tsx`, `loading.tsx`, `actions.ts`, and `_components/<name>/index.tsx`
-- `lib/supabase/queries/`: reads shared between features
-- `lib/<domain>/`: pure logic and validation shared by client and server
+- `app/(app-layout)/<feature>/`: `page.tsx`, `loading.tsx`, `actions.ts` (mutations only), and `_components/<name>/index.tsx`
+- `lib/supabase/queries/<entity>.ts`: every read, with the row mapper for that entity (`toAccount`, ...)
+- `lib/supabase/mutations/`: writes that must keep several rows consistent, such as a transaction and its balances
+- `lib/supabase/user-db.ts` and `result.ts`: `getUserDb()`, `QueryResult`, `MutationResult`, `toMutationResult()`
+- `lib/<domain>/`: pure logic and validation shared by client and server, such as `lib/transaction/balance.ts`
 - `types/<entity>/`: `Entity` (camelCase, used by the app) and `Entity_Response` (snake_case, the DB row)
 - `components/ui/`: shadcn/ui; `components/form-fields/`; `components/charts/`; `components/table/`
 - `__tests__/`: tests, grouped by feature
@@ -92,18 +94,18 @@ A new authenticated route also needs its prefix in `PROTECTED_PATH_PREFIXES` (`l
 
 `app/(app-layout)/budgets/actions.ts` is the best example to follow.
 
-- Start with `createActionClient()` and `await requireUser()`.
-- Filter every read, update and delete by `user_id`, as well as relying on RLS. Several older actions filter only by `id`; don't copy that.
-- Return `{ data }`, `{ success: true }` or `{ error: string }` for expected failures. Don't throw.
+- Start with `const db = await getUserDb()` and use `db.select`, `db.insert`, `db.update` and `db.remove`. They filter or set `user_id` on top of RLS; don't call `supabase.from()` on a user table directly.
+- Keep reads out of `"use server"` files: every export there is callable from the browser. Put them in `lib/supabase/queries/` and return a `QueryResult<T>`.
+- Return a `MutationResult` from actions, usually through `toMutationResult(response, PATH)`, which also revalidates. Return `{ error: string }` for expected failures. Don't throw.
 - Validate on the server too. Share the Zod schema with the form, as in `lib/budget/budget-category-validation.ts`.
 - Map snake_case rows to camelCase before returning them.
-- Call `revalidatePath()` after a successful mutation.
-- Choose the Supabase client by context: `server.ts` for Server Components, `actions.ts` for actions and queries, `client.ts` for the browser. `admin.ts` bypasses RLS and is for the cron only.
-- There are two `getAccounts()`: the one in `accounts/actions.ts` includes archived accounts, the one in `lib/supabase/queries/account.ts` excludes them.
+- The client is untyped, so declare each read's row type with `.overrideTypes<Row, { merge: false }>()` instead of casting.
+- `getUserDb()` uses the `actions.ts` client. `server.ts` is for `requireUser()` and the landing page, `client.ts` for the browser. `admin.ts` bypasses RLS and is for the cron only.
+- `listAccounts({ includeArchived })` needs the flag: the accounts page and the dashboard pass `true`, account pickers `false`.
 
 ### Money and balances
 
-- `accounts.current_balance` is stored and updated by application code, with no DB triggers or transactions. Any change that creates, edits or deletes a transaction must also keep the balance correct.
+- `accounts.current_balance` is stored and updated by application code, with no DB triggers or transactions. Create and delete transactions through `insertTransaction` and `deleteTransactionById` in `lib/supabase/mutations/transaction.ts`, and decide balance effects only with `balanceChanges()` in `lib/transaction/balance.ts`.
 - `amount` is always positive; `transaction_type` sets the direction. Handle all four: `income`, `expense`, `transfer`, `subscription`.
 - `formatCurrency()` drops the sign, so show negatives separately. Its default currency is `ALL` (Albanian lek).
 - Budget spend is computed from the current month's `expense` transactions and never stored.
@@ -144,7 +146,7 @@ Never hardcode user-facing text. Every string needs both English and Albanian:
 
 ### Tests
 
-Vitest globals and jsdom are configured. Action tests mock `@/lib/supabase/actions`, `@/lib/require-user`, `next/cache` and `next-intl/server`; see `__tests__/budgets/budgets-actions.test.ts` and `__tests__/helpers/supabase-mock.ts`. Add tests for new actions and for any balance, date or budget logic.
+Vitest globals and jsdom are configured. Action tests mock `@/lib/supabase/actions`, `@/lib/require-user`, `next/cache` and `next-intl/server`. For new tests, back `createActionClient` with the in-memory `__tests__/helpers/fake-supabase.ts` and assert on the stored rows, as `__tests__/transactions/transactions-actions.test.ts` does. Older tests use hand-written chain mocks, which must provide every builder method the code calls (including `overrideTypes`). Add tests for new actions and for any balance, date or budget logic.
 
 ## Secrets
 
@@ -156,8 +158,6 @@ Found by reading the code on 2026-12-26, not reproduced. Don't fix them as a sid
 
 - **Cron with several users:** `process-recurring-transactions/route.ts` fetches subscription categories with `.single()`. When payments are due for two or more users it returns 500 and processes nothing.
 - **Cron double charge:** if the balance update or the `next_run_at` update fails after the transaction is inserted, the next run charges again.
-- **Transfer without a destination:** the form does not require `toAccountId`, so the source account is debited and nothing is credited. Deleting that transaction then throws, because `deleteTransferTransaction` reads `transferredToAccount!.id`. The same happens after the destination account is deleted.
-- **Partial writes:** transaction helpers update balances before inserting or deleting the row, so a failure in between leaves the balance wrong.
-- **Stale balance on delete:** `delete-helpers.ts` computes the new balance from the object the client sends, not from the database.
-- **Subscription deletion (not reachable in the UI):** `deleteNonTransferTransaction` returns the amount only for `expense`. The table disables the action for `subscription`; fix the helper before enabling it.
+- **Transfer without a destination:** neither the form nor `createTransaction` requires `toAccountId`, so the source account is debited and nothing is credited.
+- **Partial writes:** `lib/supabase/mutations/transaction.ts` updates balances before inserting or deleting the row, so a failure in between leaves the balance wrong.
 - **Account deletion warning:** deleting an account cascades to its transactions and recurring transactions, but the confirmation text doesn't say so.

@@ -8,9 +8,11 @@ This document covers all Server Actions, API routes, and the data access layer.
 
 FinSanctuary does not have a traditional REST API. Instead, it uses:
 
-- **Next.js Server Actions** (`"use server"`) for mutations and most route-level reads
+- **Next.js Server Actions** (`"use server"`) for mutations only
+- **Query functions** in `lib/supabase/queries/` for every read, called directly by Server Components
 - **Two route handlers**: the CRON endpoint for recurring transactions and the OAuth callback
-- **Reusable query functions** in `lib/supabase/queries/` for cross-module reads
+
+Reads are kept out of `"use server"` files because every function exported from one becomes an endpoint the browser can call.
 
 ---
 
@@ -35,10 +37,9 @@ FinSanctuary does not have a traditional REST API. Instead, it uses:
 
 | Action | Parameters | Returns | Description |
 |:---|:---|:---|:---|
-| `getAccounts()` | — | `{ data?: Array<Account>, error?: string }` | Fetch all accounts, **including archived ones** |
-| `createAccount(formData)` | `FormData` with `name`, `currentBalance`, `currency` | `{ success?: boolean, error?: string }` | Create a new account |
-| `updateAccount(formData)` | `FormData` with `id`, `name`, `currency`, `isArchived` | `{ success?: boolean, error?: string }` | Update account details or archive. The balance cannot be changed |
-| `deleteAccount(id)` | `string` | `{ success?: boolean, error?: string }` | Permanently delete an account **with its transactions and recurring transactions** |
+| `createAccount(formData)` | `FormData` with `name`, `currentBalance`, `currency` | `MutationResult` | Create a new account |
+| `updateAccount(formData)` | `FormData` with `id`, `name`, `currency`, `isArchived` | `MutationResult` | Update account details or archive. The balance cannot be changed |
+| `deleteAccount(id)` | `string` | `MutationResult` | Permanently delete an account **with its transactions and recurring transactions** |
 
 See [accounts.md](accounts.md) for archiving and deletion behavior.
 
@@ -50,9 +51,8 @@ See [accounts.md](accounts.md) for archiving and deletion behavior.
 
 | Action | Parameters | Returns | Description |
 |:---|:---|:---|:---|
-| `getTransactions()` | — | `{ data?: Array<Transaction>, error?: string }` | Fetch all transactions with joined account and category data |
-| `createTransaction(formData)` | `FormData` (see below) | `{ success?: boolean, error?: string }` | Create a transaction (delegates to transfer or non-transfer helper) |
-| `deleteTransaction(transaction)` | `Transaction` object | `{ success?: boolean, error?: string }` | Delete a transaction and reverse balance changes |
+| `createTransaction(formData)` | `FormData` (see below) | `MutationResult` | Create a transaction and apply it to the account balances |
+| `deleteTransaction(id)` | `string` | `MutationResult` | Delete a transaction and reverse its balance changes, using the row stored in the database |
 
 There is no update action. See [transactions.md](transactions.md) for balance handling.
 
@@ -67,7 +67,7 @@ There is no update action. See [transactions.md](transactions.md) for balance ha
 | `transactionDate` | `string` | Yes | ISO date string |
 | `transactionType` | `string` | Yes | `income`, `expense`, or `transfer`, taken from the selected category. `subscription` is written only by the CRON job |
 | `description` | `string` | No | Optional notes |
-| `toAccountId` | `string` | For transfers | Destination account (triggers transfer flow). If it is missing, a transfer only debits the source account |
+| `toAccountId` | `string` | For transfers | Destination account. Ignored unless `transactionType` is `transfer`. If a transfer has none, only the source account is debited |
 
 The action does not validate these fields; the form does.
 
@@ -79,10 +79,9 @@ The action does not validate these fields; the form does.
 
 | Action | Parameters | Returns | Description |
 |:---|:---|:---|:---|
-| `getRecurringTransactions()` | — | `{ data?: Array<RecurringTransaction>, error?: string }` | Fetch all recurring transactions with joined account data |
-| `createRecurringTransaction(formData)` | `FormData` (see below) | `{ success?: boolean, error?: string }` | Create a new recurring transaction |
-| `updateRecurringTransaction(formData)` | `FormData` (see below) | `{ success?: boolean, error?: string }` | Update a recurring transaction |
-| `deleteRecurringTransaction(id)` | `string` | `{ success?: boolean, error?: string }` | Delete a recurring transaction |
+| `createRecurringTransaction(formData)` | `FormData` (see below) | `MutationResult` | Create a new recurring transaction |
+| `updateRecurringTransaction(formData)` | `FormData` (see below) | `MutationResult` | Update a recurring transaction |
+| `deleteRecurringTransaction(id)` | `string` | `MutationResult` | Delete a recurring transaction |
 
 **`createRecurringTransaction` FormData fields:**
 
@@ -110,10 +109,9 @@ The action does not validate these fields; the form does.
 
 | Action | Parameters | Returns | Description |
 |:---|:---|:---|:---|
-| `getTransactionCategories()` | — | `{ data?: Array<TransactionCategory>, error?: string }` | Fetch all categories for the user |
-| `createTransactionCategory(formData)` | `FormData` with `name`, `type` | `{ success?: boolean, error?: string }` | Create a custom category (`income`, `expense`, or `transfer`) |
-| `updateTransactionCategory(formData)` | `FormData` with `id`, `name`, `type` | `{ success?: boolean, error?: string }` | Update a category |
-| `deleteTransactionCategory(id)` | `string` | `{ success?: boolean, error?: string }` | Delete a category. Fails if a transaction uses it |
+| `createTransactionCategory(formData)` | `FormData` with `name`, `type` | `MutationResult` | Create a custom category (`income`, `expense`, or `transfer`) |
+| `updateTransactionCategory(formData)` | `FormData` with `id`, `name`, `type` | `MutationResult` | Update a category |
+| `deleteTransactionCategory(id)` | `string` | `MutationResult` | Delete a category. Fails if a transaction uses it |
 
 ---
 
@@ -123,11 +121,10 @@ The action does not validate these fields; the form does.
 
 | Action | Parameters | Returns | Description |
 |:---|:---|:---|:---|
-| `getBudgetsCategories()` | — | `{ data?: Array<BudgetCategory>, error?: string }` | Fetch budget categories with computed monthly spend |
-| `createBudgetsCategory(formData)` | `FormData` (see below) | `{ success?: boolean, error?: string }` | Create a new budget category |
-| `updateBudgetsCategory(formData)` | `FormData` (see below) | `{ success?: boolean, error?: string }` | Update a budget category |
-| `deleteBudgetsCategory(id)` | `string` | `{ success?: boolean, error?: string }` | Delete a budget category |
-| `updateTotalBudget(updatedTotalBudget)` | `number` | `{ success?: boolean, error?: string }` | Set the profile-level total budget |
+| `createBudgetsCategory(formData)` | `FormData` (see below) | `MutationResult` | Create a new budget category |
+| `updateBudgetsCategory(formData)` | `FormData` (see below) | `MutationResult` | Update a budget category |
+| `deleteBudgetsCategory(id)` | `string` | `MutationResult` | Delete a budget category |
+| `updateTotalBudget(updatedTotalBudget)` | `number` | `MutationResult` | Set the profile-level total budget |
 
 **`createBudgetsCategory` / `updateBudgetsCategory` FormData fields:**
 
@@ -157,13 +154,13 @@ See [budgets.md](budgets.md) for spending computation and UI details.
 
 ## Dashboard Data
 
-**File**: `app/(app-layout)/dashboard/actions.ts`
+**File**: `app/(app-layout)/dashboard/dashboard-data.ts`
 
 | Function | Returns | Description |
 |:---|:---|:---|
 | `getDashboardData()` | Totals, chart data, and this month's subscriptions | Loads accounts and six months of transactions, then computes every dashboard figure |
 
-This file has no `"use server"` directive. It is a server-side function called by the dashboard's Server Component, not a Server Action. See [dashboard.md](dashboard.md).
+It is a plain server module called by the dashboard's Server Component, not a Server Action. See [dashboard.md](dashboard.md).
 
 ---
 
@@ -218,40 +215,51 @@ See [subscriptions.md](subscriptions.md) for the full processing pipeline.
 
 ## Query Layer
 
-Reusable query functions in `lib/supabase/queries/` are used by multiple modules:
+Every read lives in `lib/supabase/queries/`, one module per entity, next to the mapper that turns its rows into camelCase types. Each function returns a `QueryResult<T>`: `{ data }` or `{ error }`.
 
-### Account Queries
-
-**File**: `lib/supabase/queries/account.ts`
-
-| Function | Parameters | Returns | Description |
+| Function | File | Returns | Description |
 |:---|:---|:---|:---|
-| `getAccounts()` | — | `{ data?: Array<Account>, error?: string }` | Fetch all non-archived accounts |
-| `getAccountById(id)` | `string` | `{ data?: Account, error?: string }` | Fetch a single account |
-| `getAccountsByIds(ids)` | `Array<string>` | `{ data?: Array<Account>, error?: string }` | Batch fetch accounts by IDs, including archived ones |
-| `getActiveAndInactiveAccounts()` | — | `{ data?: Array<Account>, error?: string }` | Fetch all accounts, including archived ones (used by the dashboard) |
+| `listAccounts({ includeArchived })` | `account.ts` | `Array<Account>` | The user's accounts, newest first. The accounts page and the dashboard pass `true`; account pickers pass `false` |
+| `getAccountsByIds(ids)` | `account.ts` | `Array<Account>` | Accounts by ID, archived ones included, for joining onto other rows |
+| `listTransactions({ from?, to? })` | `transaction.ts` | `Array<Transaction>` | Transactions newest first, with accounts and category joined. `from` and `to` are `Date`s bounding `transaction_date` |
+| `listTransactionCategories()` | `transaction-category.ts` | `Array<TransactionCategory>` | All categories, newest first |
+| `getTransactionCategoriesByIds(ids)` | `transaction-category.ts` | `Array<TransactionCategory>` | Categories by ID, for joining onto transactions |
+| `listRecurringTransactions()` | `recurring-transaction.ts` | `Array<RecurringTransaction>` | Recurring transactions newest first, with their account joined |
+| `listBudgetCategories()` | `budget.ts` | `Array<BudgetCategory>` | Budget categories newest first, with this month's spend in `amount` |
+| `getLoggedUserProfile()` | `user-profile.ts` | `{ loggedUserDetails, user }` | The `profiles` row (snake_case, `Profile_Response`) and the auth user. Throws if the row is missing |
 
-`getAccounts()` here and `getAccounts()` in `accounts/actions.ts` share a name but differ: this one excludes archived accounts and is used for account pickers.
+The `toAccount`, `toTransactionCategory` and `toRecurringTransaction` mappers are exported from the same files.
 
-### Transaction and Category Queries
+### Transaction Mutations
 
-**File**: `lib/supabase/queries/transaction.ts`
+**File**: `lib/supabase/mutations/transaction.ts`
 
-| Function | Parameters | Returns | Description |
-|:---|:---|:---|:---|
-| `getTransactionCategories()` | — | `{ data?: Array<TransactionCategory>, error?: string }` | Fetch all categories |
-| `getTransactionCategoryById(id)` | `string` | `{ data?: TransactionCategory, error?: string }` | Fetch a single category |
-| `getTransactionCategoriesByIds(ids)` | `Array<string>` | `{ data?: Array<TransactionCategory>, error?: string }` | Batch fetch categories |
-| `getTransactionsByDateRange(startDate, endDate)` | `string`, `string` | `{ data?: Array<Transaction>, error?: string }` | Fetch transactions within a date range (used by budgets and the dashboard) |
-| `mapTransactions(rows)` | `Array<Transaction_Response>` | `{ data?: Array<Transaction>, error?: string }` | Convert database rows to `Transaction` objects with joined accounts and categories |
+| Function | Description |
+|:---|:---|
+| `insertTransaction(db, transaction)` | Applies the transaction to the account balances, then inserts the row |
+| `deleteTransactionById(db, id)` | Reads the row, reverses its balance changes, then deletes it |
 
-### User Profile Query
+Both use `balanceChanges()` from `lib/transaction/balance.ts`. See [transactions.md](transactions.md#how-balances-change).
 
-**File**: `lib/supabase/queries/user-profile.ts`
+---
 
-| Function | Returns | Description |
-|:---|:---|:---|
-| `getLoggedUserProfile()` | `{ loggedUserDetails, user }` | Fetch the signed-in user's `profiles` row and auth user. `loggedUserDetails` keeps the snake_case column names. Redirects to `/auth/login` without a session |
+## User-Scoped Database Access
+
+**File**: `lib/supabase/user-db.ts`
+
+`getUserDb()` authenticates the user and returns helpers that add the owner check to every call:
+
+| Helper | Query it builds |
+|:---|:---|
+| `select(table, columns?)` | `select(columns).eq("user_id", userId)`; chain more filters onto it |
+| `insert(table, values)` | `insert({ ...values, user_id: userId })` |
+| `update(table, id, values)` | `update(values).eq("id", id).eq("user_id", userId)` |
+| `remove(table, id)` | `delete().eq("id", id).eq("user_id", userId)` |
+| `selectProfile(columns?)` / `updateProfile(values)` | The `profiles` row, matched on `id` |
+
+It also exposes `supabase`, `user` and `userId`. The helpers sit on top of RLS; they do not replace it. `getUserDb` is wrapped in React `cache()`, so a page that runs several queries authenticates once. In Server Actions `cache()` has no effect, so actions call it once and pass the result on.
+
+The client is untyped, so each read declares its row type with `.overrideTypes<Row, { merge: false }>()`.
 
 ---
 
@@ -260,7 +268,7 @@ Reusable query functions in `lib/supabase/queries/` are used by multiple modules
 | Factory | File | Use Case |
 |:---|:---|:---|
 | `createClient()` | `lib/supabase/server.ts` | `requireUser()` and the landing page (read-only cookies) |
-| `createActionClient()` | `lib/supabase/actions.ts` | Server Actions, query functions, OAuth callback (read/write cookies) |
+| `createActionClient()` | `lib/supabase/actions.ts` | `getUserDb()`, auth actions, OAuth callback (read/write cookies) |
 | `createAdminClient()` | `lib/supabase/admin.ts` | CRON endpoints (service role key, bypasses RLS) |
 | `createClient()` | `lib/supabase/client.ts` | Client Components (browser cookie store); not used yet |
 
@@ -268,20 +276,16 @@ Reusable query functions in `lib/supabase/queries/` are used by multiple modules
 
 ## Response Pattern
 
-Apart from the auth actions, which redirect on success, Server Actions follow this pattern:
+Apart from the auth actions, which redirect on success, Server Actions return a `MutationResult` and queries a `QueryResult<T>`. Both types are in `lib/supabase/result.ts`:
 
 ```typescript
-// Success (read)
-{ data: Array<T> }
-
-// Success (mutation)
-{ success: true }
-
-// Error
-{ error: "Error message" }
+type QueryResult<T> = { data: T } | { error: string }
+type MutationResult = { success: true } | { error: string }
 ```
 
-Validation errors are translated. Database errors are returned as Supabase reports them, in English; the translated text is only a fallback for an empty message.
+`toMutationResult(response, path)` builds a `MutationResult` from a Supabase write response and calls `revalidatePath(path)` only on success.
+
+Validation errors are translated. Database errors are returned as Supabase reports them, in English.
 
 ---
 
@@ -293,13 +297,11 @@ Client Component (form submit)
         ▼
 Server Action ("use server")
         │
-        ├── createActionClient()  →  Supabase with user session
+        ├── getUserDb()  →  Supabase client + signed-in user (redirects without a session)
         │
-        ├── requireUser()  →  Auth check (most actions; the rest rely on RLS)
+        ├── Validate the input (budgets, recurring transactions)
         │
-        ├── Database mutation (insert/update/delete)
+        ├── db.insert / db.update / db.remove, or a mutation in lib/supabase/mutations/
         │
-        ├── revalidatePath()  →  Refresh the action's own route
-        │
-        └── Return { success } or { error }
+        └── toMutationResult()  →  revalidatePath() on success, then { success } or { error }
 ```

@@ -19,6 +19,7 @@ vi.mock("@/lib/supabase/actions", () => ({
     from: () => {
       const chain: Record<string, unknown> = {}
       chain.select = vi.fn().mockReturnValue(chain)
+      chain.overrideTypes = vi.fn().mockReturnValue(chain)
       chain.insert = vi.fn().mockResolvedValue(insertResult)
       chain.update = vi.fn().mockReturnValue(chain)
       chain.delete = vi.fn().mockReturnValue(chain)
@@ -51,8 +52,8 @@ vi.mock("next-intl/server", () => ({
     .mockResolvedValue((key: string) => `translated:${key}`),
 }))
 
+import { listAccounts } from "@/lib/supabase/queries/account"
 import {
-  getAccounts,
   createAccount,
   updateAccount,
   deleteAccount,
@@ -66,7 +67,7 @@ function buildFormData(entries: Record<string, string>): FormData {
   return formData
 }
 
-describe("getAccounts", () => {
+describe("listAccounts", () => {
   beforeEach(() => {
     selectResult = { data: [], error: null }
   })
@@ -88,7 +89,7 @@ describe("getAccounts", () => {
       error: null,
     }
 
-    const result = await getAccounts()
+    const result = await listAccounts({ includeArchived: true })
 
     expect(result.error).toBeUndefined()
     expect(result.data).toHaveLength(1)
@@ -107,7 +108,7 @@ describe("getAccounts", () => {
   it("returns empty array when user has no accounts", async () => {
     selectResult = { data: [], error: null }
 
-    const result = await getAccounts()
+    const result = await listAccounts({ includeArchived: true })
     expect(result.data).toEqual([])
     expect(result.error).toBeUndefined()
   })
@@ -115,7 +116,7 @@ describe("getAccounts", () => {
   it("returns error when fetch fails", async () => {
     selectResult = { data: null, error: { message: "Network error" } }
 
-    const result = await getAccounts()
+    const result = await listAccounts({ includeArchived: true })
     expect(result.error).toBe("Network error")
     expect(result.data).toBeUndefined()
   })

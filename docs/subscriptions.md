@@ -42,11 +42,10 @@ The `computeNextRunAt()` function advances the `next_run_at` timestamp based on 
 
 ## User-Facing CRUD
 
-Users manage recurring transactions through Server Actions:
+Users manage recurring transactions through Server Actions. The page reads them with `listRecurringTransactions()` from `lib/supabase/queries/recurring-transaction.ts`, which joins each one's account.
 
 | Action | Description |
 |:---|:---|
-| `getRecurringTransactions()` | Fetch all recurring transactions with joined account data |
 | `createRecurringTransaction()` | Create a new subscription (rejects payment dates before today) |
 | `updateRecurringTransaction()` | Update name, description, amount, frequency, account, payment date, or active status |
 | `deleteRecurringTransaction()` | Remove a recurring transaction |
@@ -177,7 +176,7 @@ The computation is based on the **previous `next_run_at`** value, not the curren
 ```
 app/(app-layout)/recurring-transactions/
 ├── page.tsx                          # Server Component — fetches and renders
-├── actions.ts                        # CRUD Server Actions
+├── actions.ts                        # Create, update and delete Server Actions
 └── _components/
     ├── header/index.tsx              # Page header with create button
     ├── recurring-transactions-grid/  # Card grid layout

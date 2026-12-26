@@ -23,40 +23,28 @@ Transactions cannot be edited. To correct one, delete it and create it again.
 
 ---
 
+## How Balances Change
+
+`balanceChanges()` in `lib/transaction/balance.ts` is the only code that decides how a transaction moves balances. It follows the table above. Creating a transaction applies its changes, deleting one applies them in reverse, and the dashboard's balance history undoes them month by month. A transfer without a destination only debits the source account.
+
+Both mutations live in `lib/supabase/mutations/transaction.ts` and run through the user-scoped database helper, so every account read and write is filtered by `user_id`. They read the current balances from the database, then add each change to them.
+
+---
+
 ## Creating Transactions
 
 The user does not choose a type directly: the form sends the type of the selected category.
 
-Transaction creation is handled by the `createTransaction` Server Action, which delegates to two specialized helpers based on whether a destination account is specified:
+`createTransaction(formData)` calls `insertTransaction()`, which:
 
-### Non-Transfer Transactions (Income / Expense)
+1. Reads the balances of the affected accounts
+2. Updates each balance by its change
+3. Inserts the transaction record. `transferred_to_account_id` is set only for a `transfer`; a destination sent with any other type is ignored
+4. Lets the action revalidate the `/transactions` path
 
-Flow: `createNonTransferTransaction()`
+If an account is missing or belongs to another user, the action returns the translated `accountNotFound` error and writes nothing.
 
-1. Extract form values (name, amount, accountId, categoryId, date, type)
-2. Fetch the current balance of the source account
-3. Compute the new balance:
-   - **Income**: `currentBalance + amount`
-   - **Expense**: `currentBalance - amount`
-4. Update the account balance in the database
-5. Insert the transaction record
-6. Revalidate the `/transactions` path
-
-> A `transfer` without a destination account also takes this path, because the action only checks for `toAccountId`, and the form does not require it. The source account is debited and no account is credited.
-
-### Transfer Transactions
-
-Flow: `createTransferTransaction()`
-
-1. Extract form values, including `toAccountId`
-2. Fetch both account balances in a single query
-3. Compute new balances:
-   - **Source**: `currentBalance - amount`
-   - **Destination**: `currentBalance + amount`
-4. Update source account balance
-5. Update destination account balance
-6. Insert the transaction record with `transferred_to_account_id` set
-7. Revalidate the `/transactions` path
+> The form does not require `toAccountId` for a transfer, and the action does not check it either. A transfer without a destination debits the source account and credits nothing.
 
 The same amount is debited and credited. There is no currency conversion when the accounts use different currencies.
 
@@ -64,46 +52,30 @@ The same amount is debited and credited. There is no currency conversion when th
 
 ## Deleting Transactions
 
-Deletion reverses the balance effect. The current balances come from the `Transaction` object that the client sends, not from a new database read.
+`deleteTransaction(id)` takes only the transaction's ID. `deleteTransactionById()` then:
 
-### Non-Transfer Deletion
+1. Reads the transaction row from the database. If none exists for this user, it returns the translated `transactionNotFound` error
+2. Reverses its balance changes against the balances stored in the database
+3. Deletes the transaction record
 
-1. Read the source account's balance from the transaction object
-2. Reverse the balance change:
-   - **Expense**: `currentBalance + amount`
-   - **Any other type**: `currentBalance - amount`
-3. Update the account balance
-4. Delete the transaction record
-
-### Transfer Deletion
-
-1. Read both account balances from the transaction object
-2. Reverse both balance changes:
-   - **Source**: `currentBalance + amount`
-   - **Destination**: `currentBalance - amount`
-3. Update both account balances
-4. Delete the transaction record
-
-Transfer deletion requires a destination account. It fails for transfers that have none, including those whose destination account was deleted.
+A transfer whose destination is gone, because it never had one or because that account was deleted, re-credits only the source account.
 
 ### Subscription Transactions
 
-The table disables the actions menu for `subscription` transactions, so users cannot delete them. `deleteTransaction` itself does not reject them, and its non-transfer path would subtract the amount again instead of returning it. Fix that before enabling the action in the UI.
+The table disables the actions menu for `subscription` transactions, so users cannot delete them. The delete action itself handles them: it returns the amount to the account.
 
 ---
 
 ## Data Fetching
 
-The `getTransactions` Server Action:
+`listTransactions({ from?, to? })` in `lib/supabase/queries/transaction.ts`:
 
-1. Queries all transactions for the current user, newest first by `created_at`
-2. Extracts unique account IDs (source + destination)
-3. Batch-fetches all referenced accounts via `getAccountsByIds()`
-4. Batch-fetches all referenced categories via `getTransactionCategoriesByIds()`
-5. Maps database response to camelCase application types
-6. Joins account and category data onto each transaction
+1. Queries the user's transactions, newest first by `created_at`. `from` and `to` bound `transaction_date`, both inclusive
+2. Collects the referenced account IDs (source and destination) and category IDs
+3. Fetches those accounts and categories in parallel, with `getAccountsByIds()` and `getTransactionCategoriesByIds()`
+4. Maps the rows to camelCase `Transaction` objects with the account and category joined on
 
-This approach minimizes database round-trips while keeping queries scoped to the authenticated user.
+The transactions page calls it without a range; budgets and the dashboard pass one.
 
 ---
 
@@ -161,10 +133,7 @@ The form uses **React Hook Form** with **Zod**. These rules run only in the brow
 ```
 app/(app-layout)/transactions/
 ├── page.tsx                        # Server Component — fetches and renders
-├── actions.ts                      # Server Actions — getTransactions, createTransaction, deleteTransaction
-├── util/
-│   ├── create-helpers.ts           # createNonTransferTransaction, createTransferTransaction
-│   └── delete-helpers.ts           # deleteNonTransferTransaction, deleteTransferTransaction
+├── actions.ts                      # Server Actions — createTransaction, deleteTransaction
 └── _components/
     ├── header/index.tsx            # Page header with create button
     ├── transaction-table/
@@ -173,6 +142,10 @@ app/(app-layout)/transactions/
     └── transactions-form/
         ├── index.tsx               # Create form (React Hook Form)
         └── use-form-schema.ts      # Zod schema with translated messages
+
+lib/transaction/balance.ts          # balanceChanges, reverseBalanceChanges
+lib/supabase/mutations/transaction.ts  # insertTransaction, deleteTransactionById
+lib/supabase/queries/transaction.ts    # listTransactions
 ```
 
 ---
@@ -189,4 +162,5 @@ The steps are separate database calls and are not atomic:
 
 - If the balance update succeeds but the insert or delete fails, the balance stays changed and nothing rolls it back
 - In a transfer, one account can be updated without the other
+- Making these steps atomic needs a Postgres function called through `rpc()`, which is a schema change
 - Two simultaneous changes to the same account can overwrite each other's balance

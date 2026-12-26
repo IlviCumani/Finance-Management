@@ -25,7 +25,7 @@ Spending is computed **server-side** from expense transactions in the **current 
 | `transactionCategoryIds` | Expense categories whose transactions count toward this budget |
 | `amount` | Computed spend this month (not stored in the database) |
 
-The `amount` field is calculated in `getBudgetsCategories()` by summing expense transactions whose category ID appears in `transactionCategoryIds` and whose date falls within the current month.
+The `amount` field is calculated in `listBudgetCategories()` (`lib/supabase/queries/budget.ts`) by summing expense transactions whose category ID appears in `transactionCategoryIds` and whose date falls within the current month.
 
 ---
 
@@ -50,11 +50,11 @@ Users set or edit the total budget through a slide-over form (`TotalBudgetForm`)
 
 ## Spending Computation
 
-Flow inside `getBudgetsCategories()`:
+Flow inside `listBudgetCategories()`:
 
 1. Fetch all `budget_categories` rows for the authenticated user
 2. Determine the current month window with `startOfMonth()` and `endOfMonth()` from `date-fns`
-3. Fetch all transactions in that date range via `getTransactionsByDateRange()`
+3. Fetch all transactions in that date range via `listTransactions({ from, to })`
 4. For each budget category:
    a. Normalize `transaction_category_ids` (handles array or legacy single-string values)
    b. Filter transactions where:
@@ -90,7 +90,6 @@ Users manage budgets through Server Actions:
 
 | Action | Description |
 |:---|:---|
-| `getBudgetsCategories()` | Fetch budget categories with computed monthly spend |
 | `createBudgetsCategory(formData)` | Create a new budget category |
 | `updateBudgetsCategory(formData)` | Update name, limit, description, or linked categories |
 | `deleteBudgetsCategory(id)` | Remove a budget category |
@@ -163,8 +162,8 @@ The budgets page fetches three data sources in parallel on the server:
 
 | Source | Function | Purpose |
 |:---|:---|:---|
-| Budget categories | `getBudgetsCategories()` | Category limits + computed spend |
-| Transaction categories | `getTransactionCategories()` | Category picker options |
+| Budget categories | `listBudgetCategories()` | Category limits + computed spend |
+| Transaction categories | `listTransactionCategories()` | Category picker options |
 | User profile | `getLoggedUserProfile()` | Total budget value |
 
 See [transactions.md](transactions.md) for how expense transactions are recorded, and [database.md](database.md) for the underlying schema.
@@ -177,7 +176,7 @@ See [transactions.md](transactions.md) for how expense transactions are recorded
 app/(app-layout)/budgets/
 ├── page.tsx                              # Server Component — parallel data fetch + provider
 ├── loading.tsx                           # Route-level loading skeleton
-├── actions.ts                            # Server Actions — CRUD + spend computation
+├── actions.ts                            # Server Actions — create, update, delete, total budget
 ├── context/
 │   └── budget-context.tsx                # BudgetCategoriesProvider + useBudgetContext
 └── _components/

@@ -78,7 +78,7 @@ The `@supabase/ssr` package manages sessions via cookies. Different Supabase cli
 | Client | Cookie Access | Context |
 |:---|:---|:---|
 | `createClient()` in `server.ts` | Read-only cookies | `requireUser()`, landing page |
-| `createActionClient()` in `actions.ts` | Read/write cookies | Server Actions, query functions, OAuth callback |
+| `createActionClient()` in `actions.ts` | Read/write cookies | `getUserDb()`, auth actions, OAuth callback |
 | `createClient()` in `client.ts` | Browser cookie store | Client Components (not used yet) |
 
 ### Middleware Session Refresh
@@ -147,7 +147,7 @@ export async function requireUser() {
 }
 ```
 
-Reads and inserts call this before accessing data. The update and delete actions for accounts, recurring transactions, and transaction categories do not call it; they rely on the session cookie and RLS.
+Every query and Server Action reaches the database through `getUserDb()` in `lib/supabase/user-db.ts`, which calls `requireUser()` first. Its helpers filter every read, update and delete by `user_id` and set `user_id` on every insert, in addition to RLS. On pages it is wrapped in React `cache()`, so a render authenticates once however many queries it runs.
 
 ---
 
@@ -156,26 +156,21 @@ Reads and inserts call this before accessing data. The update and delete actions
 The `profiles` table is linked 1:1 with Supabase Auth users. Profile data is fetched via:
 
 ```typescript
-async function getLoggedUserProfile() {
-  const supabase = await createActionClient()
-  const { data, error } = await supabase.auth.getUser()
+export async function getLoggedUserProfile() {
+  const db = await getUserDb()
+  const { data, error } = await db
+    .selectProfile()
+    .overrideTypes<Profile_Response, { merge: false }>()
 
-  if (error || !data.user) {
-    redirect("/auth/login")
+  if (error) {
+    throw error
   }
 
-  const { data: profileData, error: profileError } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("id", data.user.id)
-    .single()
-  if (profileError) {
-    throw profileError
-  }
-
-  return { loggedUserDetails: profileData, user: data.user }
+  return { loggedUserDetails: data, user: db.user }
 }
 ```
+
+`getUserDb()` redirects to `/auth/login` when there is no session.
 
 The profile supplies the name and avatar in the sidebar user menu, and the total budget on the budgets page. The Settings > Profile page is a placeholder, so users cannot edit their profile in the app yet.
 
@@ -209,6 +204,7 @@ app/auth/
 lib/
 ├── require-user.ts           # Auth guard utility
 └── supabase/
+    ├── user-db.ts             # getUserDb: user-scoped database helpers
     ├── middleware.ts          # Session refresh + route protection
     ├── server.ts              # Server Component client
     ├── actions.ts             # Server Action client

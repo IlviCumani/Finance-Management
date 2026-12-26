@@ -6,10 +6,10 @@ This document explains what each dashboard figure shows and how it is calculated
 
 ## Overview
 
-The dashboard is read-only. `getDashboardData()` in `app/(app-layout)/dashboard/actions.ts` loads the data once, computes every figure on the server, and passes the results to the cards:
+The dashboard is read-only. `getDashboardData()` in `app/(app-layout)/dashboard/dashboard-data.ts` loads the data once, computes every figure on the server, and passes the results to the cards:
 
-1. Fetch all accounts, including archived ones, with `getActiveAndInactiveAccounts()`
-2. Fetch the transactions of the current month and the five months before it with `getTransactionsByDateRange()`
+1. Fetch all accounts, including archived ones, with `listAccounts({ includeArchived: true })`
+2. Fetch the transactions of the current month and the five months before it with `listTransactions({ from, to })`
 3. Compute the totals, comparisons, and chart data
 
 ---
@@ -47,7 +47,7 @@ Transfers never count as income or expenses.
 
 ## Balance Trend
 
-Past balances are not stored. The chart starts from the current balances and works backward month by month, undoing each transaction: income is subtracted, expenses and subscriptions are added back, and transfers are reversed on both accounts.
+Past balances are not stored. The chart starts from the current balances and works backward month by month, undoing each transaction: income is subtracted, expenses and subscriptions are added back, and transfers are reversed on both accounts. It uses `reverseBalanceChanges(balanceChanges(...))` from `lib/transaction/balance.ts`, the same rule that creating and deleting a transaction apply.
 
 Each point is the balance at the end of that month; the last point is the current balance. The result is only as accurate as the transaction history. An account's opening balance is not a transaction, so an account appears to have held it in earlier months too.
 
@@ -69,7 +69,7 @@ Each point is the balance at the end of that month; the last point is the curren
 app/(app-layout)/dashboard/
 ├── page.tsx                          # Page header + layout
 ├── loading.tsx                       # Loading skeleton
-├── actions.ts                        # getDashboardData and its calculations
+├── dashboard-data.ts                 # getDashboardData and its calculations
 ├── utils.ts                          # isIncome, isExpense, sumBy, month filters, percentage change
 └── _components/
     ├── header/

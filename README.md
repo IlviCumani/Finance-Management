@@ -231,8 +231,12 @@ finance-management/
 │   │   ├── actions.ts                # Server Action client
 │   │   ├── admin.ts                  # Service-role admin client
 │   │   ├── middleware.ts             # Session refresh middleware
-│   │   └── queries/                  # Reusable query functions
+│   │   ├── user-db.ts                # getUserDb: user-scoped database helpers
+│   │   ├── result.ts                 # QueryResult, MutationResult, toMutationResult
+│   │   ├── queries/                  # Every read, one module per entity
+│   │   └── mutations/                # Writes that keep balances consistent
 │   ├── budget/                       # Shared budget validation
+│   ├── transaction/                  # Balance rule for every transaction type
 │   ├── format/                       # Number, date, text formatters
 │   ├── require-user.ts               # Auth guard utility
 │   └── utils.ts                      # General utilities (cn, etc.)

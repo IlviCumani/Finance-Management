@@ -1,6 +1,10 @@
 import { getTranslations } from "next-intl/server"
-import { getTransactionsByDateRange } from "@/lib/supabase/queries/transaction"
-import { getActiveAndInactiveAccounts } from "@/lib/supabase/queries/account"
+import { listTransactions } from "@/lib/supabase/queries/transaction"
+import { listAccounts } from "@/lib/supabase/queries/account"
+import {
+  balanceChanges,
+  reverseBalanceChanges,
+} from "@/lib/transaction/balance"
 import { startOfMonth, endOfMonth, subMonths } from "date-fns"
 import { Transaction } from "@/types/transaction/transaction-types"
 import { Account } from "@/types/account/account-types"
@@ -25,11 +29,11 @@ export async function getDashboardData() {
     { data: accounts, error: accountsError },
     { data: allTransactions, error: transactionsError },
   ] = await Promise.all([
-    getActiveAndInactiveAccounts(),
-    getTransactionsByDateRange(
-      startOfMonth(subMonths(now, TREND_MONTHS_BACK)).toISOString(),
-      endOfMonth(now).toISOString()
-    ),
+    listAccounts({ includeArchived: true }),
+    listTransactions({
+      from: startOfMonth(subMonths(now, TREND_MONTHS_BACK)),
+      to: endOfMonth(now),
+    }),
   ])
 
   if (accountsError || transactionsError) {
@@ -207,22 +211,20 @@ function buildTrendBalanceData(
     }
     result.push(point)
 
+    // Walk back one month: undo each of its transactions on the balances.
     for (const t of transactionsByMonth.get(monthKey) ?? []) {
-      const accountId = t.account?.id
-      if (!accountId) continue
+      if (!t.account) continue
 
-      const current = balances.get(accountId) ?? 0
-
-      if (isIncome(t)) {
-        balances.set(accountId, current - t.amount)
-      } else if (isExpense(t)) {
-        balances.set(accountId, current + t.amount)
-      } else if (t.transactionType === "transfer") {
-        balances.set(accountId, current + t.amount)
-        const targetId = t.transferredToAccount?.id
-        if (targetId) {
-          balances.set(targetId, (balances.get(targetId) ?? 0) - t.amount)
-        }
+      const undo = reverseBalanceChanges(
+        balanceChanges({
+          transactionType: t.transactionType,
+          amount: t.amount,
+          accountId: t.account.id,
+          toAccountId: t.transferredToAccount?.id,
+        })
+      )
+      for (const { accountId, delta } of undo) {
+        balances.set(accountId, (balances.get(accountId) ?? 0) + delta)
       }
     }
   }

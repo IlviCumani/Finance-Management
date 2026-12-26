@@ -1,8 +1,8 @@
 import { BudgetsHeader } from "./_components/header"
 import { BudgetGrid } from "./_components/budget-grid"
 import { BudgetCategoriesProvider } from "./context/budget-context"
-import { getBudgetsCategories } from "./actions"
-import { getTransactionCategories } from "@/lib/supabase/queries/transaction"
+import { listBudgetCategories } from "@/lib/supabase/queries/budget"
+import { listTransactionCategories } from "@/lib/supabase/queries/transaction-category"
 import { getLoggedUserProfile } from "@/lib/supabase/queries/user-profile"
 import { toast } from "sonner"
 import { getTranslations } from "next-intl/server"
@@ -14,8 +14,8 @@ export default async function BudgetsPage() {
     transactionCategoriesResult,
     loggedUserProfileResult,
   ] = await Promise.all([
-    getBudgetsCategories(),
-    getTransactionCategories(),
+    listBudgetCategories(),
+    listTransactionCategories(),
     getLoggedUserProfile(),
   ])
 

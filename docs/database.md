@@ -342,7 +342,7 @@ type Account_Response = {
 }
 ```
 
-Query functions in `lib/supabase/queries/` and the read actions in each route handle the mapping between the two.
+The query modules in `lib/supabase/queries/` handle the mapping between the two; each exports the mapper for its entity.
 
 ---
 

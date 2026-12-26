@@ -35,6 +35,7 @@ FinSanctuary is a **Next.js 16 App Router** application using **React 19 Server 
 │           │                      │                  │
 │  ┌────────▼──────────────────────▼──────────────┐  │
 │  │           Supabase Client Layer              │  │
+│  │  user-db.ts → queries/ | mutations/          │  │
 │  │  server.ts | actions.ts | admin.ts           │  │
 │  └────────────────────┬─────────────────────────┘  │
 └───────────────────────┼─────────────────────────────┘
@@ -60,11 +61,8 @@ Each route module colocates its own components, server actions, and utility func
 
 ```
 app/(app-layout)/transactions/
-├── page.tsx                  # Server Component (data fetching)
-├── actions.ts                # Server Actions (mutations)
-├── util/
-│   ├── create-helpers.ts     # Transaction creation logic
-│   └── delete-helpers.ts     # Transaction deletion logic
+├── page.tsx                  # Server Component (calls the query functions)
+├── actions.ts                # Server Actions (mutations only)
 └── _components/
     ├── header/
     ├── transaction-table/
@@ -76,14 +74,16 @@ The project uses strict TypeScript with dedicated type files in `types/`. Each d
 - **Camel-case type** (e.g., `Transaction`) — used in the application layer
 - **Snake-case response type** (e.g., `Transaction_Response`) — mirrors database column names
 
-A mapping layer in query functions converts between the two.
+Each query module in `lib/supabase/queries/` exports the mapper for its entity, such as `toAccount()`. The `profiles` row has only `Profile_Response`, because the sidebar and budgets page read it unmapped.
 
 ### 4. Separation of Concerns
-- **Pages** (`page.tsx`) — data fetching, layout composition
-- **Actions** (`actions.ts`) — Server Actions with the `"use server"` directive: mutations plus the route's own reads. `dashboard/actions.ts` is the exception; it is a plain server module that only reads
+- **Pages** (`page.tsx`) — call query functions, compose the layout
+- **Actions** (`actions.ts`) — Server Actions with the `"use server"` directive, for mutations only. Every function exported from such a file can be called from the browser, so reads stay out of them. The dashboard has no mutations; its figures are computed in `dashboard/dashboard-data.ts`
 - **Components** (`_components/`) — UI, forms, and calls to Server Actions
-- **Queries** (`lib/supabase/queries/`) — reusable, cross-route read operations
-- **Domain logic** (`lib/budget/`) — validation shared by the browser form and the Server Action
+- **User-scoped access** (`lib/supabase/user-db.ts`) — `getUserDb()` authenticates and returns `select`, `insert`, `update` and `remove` helpers that always filter or set `user_id`
+- **Queries** (`lib/supabase/queries/`) — every read, one module per entity, each with its row mapper
+- **Mutations** (`lib/supabase/mutations/`) — writes that must keep several rows consistent, such as a transaction and its account balances
+- **Domain logic** (`lib/budget/`, `lib/transaction/`) — pure rules shared by several callers: budget validation used by the form and the action, and the balance rule used by transactions and the dashboard
 - **Types** (`types/`) — shared type definitions
 
 ---
@@ -124,7 +124,7 @@ Four distinct Supabase clients serve different execution contexts:
 | Client | File | Context | Auth |
 |:---|:---|:---|:---|
 | **Server** | `lib/supabase/server.ts` | `requireUser()` and the landing page | Cookie-based (read-only) |
-| **Actions** | `lib/supabase/actions.ts` | Server Actions, query functions, OAuth callback | Cookie-based (read/write) |
+| **Actions** | `lib/supabase/actions.ts` | `getUserDb()` (and through it every query and Server Action), auth actions, OAuth callback | Cookie-based (read/write) |
 | **Admin** | `lib/supabase/admin.ts` | CRON / system ops | Service Role Key (bypasses RLS) |
 | **Browser** | `lib/supabase/client.ts` | Client Components (available, not used yet) | Anon Key |
 
@@ -191,14 +191,15 @@ Tests live in `__tests__/`, grouped by feature:
 
 | Test Area | Examples |
 |:---|:---|
-| Server Actions | Accounts, transaction create/delete helpers, categories, recurring transactions, budgets |
+| Server Actions and queries | Accounts, transactions, categories, recurring transactions, budgets |
+| Balance rule | `balanceChanges` for every transaction type |
 | CRON Logic | `computeNextRunAt`, full recurring transaction processing |
 | Budgets | Category validation, utilization |
 | Utilities | `cn`, date formatting, number formatting, text formatting |
 | Config | i18n locale validation |
 | Types | Recurring transaction and budget type definitions |
 
-The test stack: **Vitest** (runner) + **Testing Library** (DOM utils) + **jsdom** (browser environment). Supabase, `requireUser`, and `next/cache` are mocked, so tests do not need a database.
+The test stack: **Vitest** (runner) + **Testing Library** (DOM utils) + **jsdom** (browser environment). Supabase, `requireUser`, and `next/cache` are mocked, so tests do not need a database. The transaction tests use `__tests__/helpers/fake-supabase.ts`, an in-memory stand-in for the query builder, so they can check the resulting balances and that another user's rows are refused.
 
 ---
 
