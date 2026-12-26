@@ -1,0 +1,15 @@
+{
+  "title": "Know before you go over.",
+  "description": "Set a monthly total, then a limit for each kind of spending. You get a warning at 80%, while there’s still time to slow down.",
+  "names": {
+    "groceries": "Groceries",
+    "eatingOut": "Eating out",
+    "home": "Home",
+    "transport": "Transport"
+  },
+  "near": "Near limit",
+  "over": "Over limit",
+  "spentOf": "{spent} of {limit}",
+  "left": "{amount} left",
+  "overBy": "{amount} over the limit"
+}

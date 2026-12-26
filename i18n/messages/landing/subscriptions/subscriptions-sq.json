@@ -1,0 +1,13 @@
+{
+  "title": "Qiraja, palestra, muzika. Shkruaji një herë.",
+  "description": "Zgjidh shumën, llogarinë dhe sa shpesh përsëritet, nga çdo ditë deri çdo vit. Kur vjen data e pagesës, FinSanctuary e regjistron për ty. Do një pushim? Çaktivizoje.",
+  "names": {
+    "rent": "Qiraja",
+    "gym": "Palestra",
+    "phone": "Telefoni",
+    "music": "Muzika"
+  },
+  "paused": "Në pauzë",
+  "toggle": "{name}: aktive",
+  "total": "Regjistruar këtë muaj"
+}

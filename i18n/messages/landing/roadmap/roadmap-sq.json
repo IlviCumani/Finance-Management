@@ -1,0 +1,25 @@
+{
+  "title": "Çfarë funksionon sot, dhe çfarë vjen.",
+  "description": "FinSanctuary është ende në rritje. Ky është plani, pa data që nuk i premtojmë dot.",
+  "stages": {
+    "now": "Funksionon sot",
+    "next": "Në vijim",
+    "later": "Më vonë"
+  },
+  "items": {
+    "accounts": "Llogaritë",
+    "transactions": "Transaksionet",
+    "subscriptions": "Abonimet",
+    "budgets": "Buxhetet",
+    "goals": "Objektivat e kursimit",
+    "dashboard": "Paneli",
+    "analytics": "Analitika",
+    "notifications": "Njoftimet",
+    "reports": "Raportet",
+    "export": "Eksport në CSV dhe PDF",
+    "insights": "Këshilla me AI",
+    "receipts": "Skanim faturash",
+    "banks": "Lidhje me bankat",
+    "mobile": "Aplikacion për celular"
+  }
+}

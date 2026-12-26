@@ -1,0 +1,24 @@
+{
+  "title": "Record it once. Your balances follow.",
+  "description": "Add your bank account, your savings and the cash in your wallet. Every income, expense or transfer updates the accounts it touches.",
+  "pick": "Pick a transaction to see what changes",
+  "names": {
+    "everyday": "Everyday",
+    "savings": "Savings",
+    "cash": "Cash"
+  },
+  "transactions": {
+    "transfer": {
+      "name": "Move to savings",
+      "detail": "Transfer from Everyday to Savings"
+    },
+    "salary": {
+      "name": "Salary",
+      "detail": "Income to Everyday"
+    },
+    "groceries": {
+      "name": "Groceries",
+      "detail": "Expense from Cash"
+    }
+  }
+}

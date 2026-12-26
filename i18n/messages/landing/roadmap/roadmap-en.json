@@ -1,0 +1,25 @@
+{
+  "title": "What works today, and what’s next.",
+  "description": "FinSanctuary is still growing. This is the plan, without dates we can’t promise.",
+  "stages": {
+    "now": "Working today",
+    "next": "Next",
+    "later": "Later"
+  },
+  "items": {
+    "accounts": "Accounts",
+    "transactions": "Transactions",
+    "subscriptions": "Subscriptions",
+    "budgets": "Budgets",
+    "goals": "Saving goals",
+    "dashboard": "Dashboard",
+    "analytics": "Analytics",
+    "notifications": "Notifications",
+    "reports": "Reports",
+    "export": "CSV and PDF export",
+    "insights": "AI insights",
+    "receipts": "Receipt scanning",
+    "banks": "Bank connections",
+    "mobile": "Mobile app"
+  }
+}

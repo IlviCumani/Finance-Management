@@ -1,0 +1,18 @@
+{
+  "metaTitle": "FinSanctuary: accounts, budgets and saving goals in one place",
+  "metaDescription": "A free personal finance app. Track your accounts, budgets and subscriptions, and save for goals from the balance you already have.",
+  "skip": "Skip to content",
+  "mainNav": "Main",
+  "footerNav": "Footer",
+  "openMenu": "Open menu",
+  "signIn": "Sign in",
+  "createAccount": "Create a free account",
+  "createAccountShort": "Create account",
+  "links": {
+    "accounts": "Accounts",
+    "goals": "Goals",
+    "budgets": "Budgets",
+    "subscriptions": "Subscriptions",
+    "roadmap": "What’s next"
+  }
+}

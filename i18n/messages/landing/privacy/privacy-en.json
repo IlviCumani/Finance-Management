@@ -1,0 +1,16 @@
+{
+  "title": "You type it in. Nobody logs in to your bank.",
+  "manual": {
+    "title": "No bank password",
+    "text": "FinSanctuary isn’t connected to your bank. You add the accounts and amounts you want to track, and nothing else gets in."
+  },
+  "own": {
+    "title": "Only you see your money",
+    "text": "Every account, transaction and goal belongs to your sign-in, and the database refuses to show it to any other user."
+  },
+  "open": {
+    "title": "Open for anyone to check",
+    "text": "The app is free and its code is public under the MIT license."
+  },
+  "source": "Read the code on GitHub"
+}

@@ -24,6 +24,7 @@ Read the matching doc before working on an area, and update it in the same chang
 | Budgets, spend computation                                 | `docs/budgets.md`        |
 | Saving goals, reserving money                              | `docs/savings.md`        |
 | File uploads, storage buckets, signed links                | `docs/storage.md`        |
+| Landing page                                               | `docs/architecture.md`   |
 | Env vars, hosting                                          | `docs/deployment.md`     |
 
 When a doc and the code disagree, the code wins; fix the doc or point out the mismatch. The docs were checked against the code and the live database schema on 2026-12-26.
@@ -67,8 +68,7 @@ Before calling a code change done, run lint, typecheck, format check and tests. 
 Baseline on 2026-12-26, so you can tell old failures from new ones:
 
 - `npm run lint` fails with 51 errors, all in `.agents/`. The scoped command above has 0 errors, only warnings.
-- `npm run typecheck` fails with 2 errors: the legend `className` prop in `components/charts/pie-chart` and `components/charts/radar-chart`.
-- Because of these, `npm run quality` stops at lint. Run the checks separately.
+- Because of this, `npm run quality` stops at lint. Run the checks separately.
 
 Remove entries from this list once they are fixed.
 
@@ -140,7 +140,7 @@ Never hardcode user-facing text. Every string needs both English and Albanian:
 - Use Hugeicons: `<HugeiconsIcon icon={...} />`.
 - Data pages need a `loading.tsx` skeleton and an empty state (`components/ui/empty`).
 - `toast` works only in Client Components. Some pages call it on the server; don't copy that.
-- GSAP, `motion` and three.js are used mainly on the landing page. Keep them out of app pages unless there is a clear need.
+- There is no animation library. The landing page uses CSS transitions and keyframes; prefer those.
 
 ### Code style
 

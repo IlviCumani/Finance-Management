@@ -1,0 +1,18 @@
+{
+  "title": "I gjithë muaji në një ekran.",
+  "description": "Shiko sa ke, sa erdhën dhe ku shkuan, me gjashtë muaj histori për çdo llogari.",
+  "balance": "Bilanci total",
+  "income": "Të ardhurat këtë muaj",
+  "expenses": "Shpenzimet këtë muaj",
+  "trend": "Bilanci sipas llogarisë",
+  "breakdown": "Ku shkuan, pa abonimet",
+  "caption": "Shifra shembull për një muaj.",
+  "months": {
+    "jan": "Jan",
+    "feb": "Shk",
+    "mar": "Mar",
+    "apr": "Pri",
+    "may": "Maj",
+    "jun": "Qer"
+  }
+}

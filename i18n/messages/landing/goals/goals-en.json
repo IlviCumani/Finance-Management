@@ -1,0 +1,15 @@
+{
+  "title": "Set money aside without moving it.",
+  "description": "Give part of a balance to a goal and it stays in the same account. You just can’t promise the same money twice.",
+  "available": "Available",
+  "trip": "Lisbon trip",
+  "bike": "New bike",
+  "sliderLabel": "Set aside for the bike",
+  "savedOf": "{saved} of {target}",
+  "pace": "Save {amount} a month to have it in {months} months.",
+  "ready": "Ready to buy.",
+  "buy": "Mark as purchased",
+  "undo": "Undo purchase",
+  "purchased": "Bought. {price} is recorded as an expense, and only now does the balance go down.",
+  "balance": "Account balance"
+}

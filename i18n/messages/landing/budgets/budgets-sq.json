@@ -1,0 +1,15 @@
+{
+  "title": "Dije para se ta kalosh limitin.",
+  "description": "Vendos një total mujor, pastaj një limit për çdo lloj shpenzimi. Paralajmërimi del në 80%, kur ke ende kohë të ngadalësosh.",
+  "names": {
+    "groceries": "Ushqime",
+    "eatingOut": "Restorante",
+    "home": "Shtëpia",
+    "transport": "Transport"
+  },
+  "near": "Afër limitit",
+  "over": "Mbi limit",
+  "spentOf": "{spent} nga {limit}",
+  "left": "{amount} mbetur",
+  "overBy": "{amount} mbi limit"
+}

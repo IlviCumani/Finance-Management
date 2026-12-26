@@ -1,0 +1,18 @@
+{
+  "metaTitle": "FinSanctuary: llogaritë, buxhetet dhe kursimet në një vend",
+  "metaDescription": "Aplikacion falas për financat personale. Ndiq llogaritë, buxhetet dhe abonimet, dhe kurse për objektivat nga bilanci që ke tashmë.",
+  "skip": "Kalo te përmbajtja",
+  "mainNav": "Kryesore",
+  "footerNav": "Fundi i faqes",
+  "openMenu": "Hap menynë",
+  "signIn": "Hyr",
+  "createAccount": "Krijo llogari falas",
+  "createAccountShort": "Krijo llogari",
+  "links": {
+    "accounts": "Llogaritë",
+    "goals": "Objektivat",
+    "budgets": "Buxhetet",
+    "subscriptions": "Abonimet",
+    "roadmap": "Çfarë vjen"
+  }
+}

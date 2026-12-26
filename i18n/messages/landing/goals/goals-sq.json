@@ -1,0 +1,15 @@
+{
+  "title": "Vendos para mënjanë pa i lëvizur.",
+  "description": "Jepi një pjesë të bilancit një objektivi dhe paratë mbeten në të njëjtën llogari. Vetëm se nuk mund t’i premtosh dy herë.",
+  "available": "Të disponueshme",
+  "trip": "Udhëtim në Lisbonë",
+  "bike": "Biçikletë e re",
+  "sliderLabel": "Mënjanë për biçikletën",
+  "savedOf": "{saved} nga {target}",
+  "pace": "Kurse {amount} në muaj për ta pasur pas {months} muajsh.",
+  "ready": "Gati për ta blerë.",
+  "buy": "Shëno si të blerë",
+  "undo": "Zhbëj blerjen",
+  "purchased": "U ble. {price} u regjistruan si shpenzim, dhe vetëm tani ulet bilanci.",
+  "balance": "Bilanci i llogarisë"
+}

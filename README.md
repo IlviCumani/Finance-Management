@@ -60,7 +60,7 @@ Organize transactions with your own income, expense, and transfer categories, in
 <td width="50%">
 
 ### 🌍 Internationalization
-The app is available in **English** and **Albanian** (sq) via `next-intl`, and remembers the chosen language. The landing page is in English only.
+The app is available in **English** and **Albanian** (sq) via `next-intl`, and remembers the chosen language.
 
 </td>
 </tr>
@@ -170,7 +170,6 @@ Manage transaction categories. Profile, preferences, security, and notification 
 |:---|:---|
 | `date-fns` | Lightweight date manipulation |
 | `sonner` | Toast notifications |
-| `motion`, `gsap`, `three` | Landing page animation |
 | `cmdk` | Searchable list in the multi-select field |
 | `react-day-picker` | Date picker component |
 | `timescape` | Date and time input fields |

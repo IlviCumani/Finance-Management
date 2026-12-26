@@ -156,7 +156,7 @@ Supported locales: `en` (English, default), `sq` (Albanian).
 
 To add a section, create both locale files with the same keys and register them in both index files.
 
-**Not translated yet:** the landing page, the "Continue with Google" button and its divider, the breadcrumb labels on Transaction Categories, the default button labels of the confirmation dialog, and month names on dashboard charts.
+**Not translated yet:** the "Continue with Google" button and its divider, the breadcrumb labels on Transaction Categories, the default button labels of the confirmation dialog, and month names on dashboard charts.
 
 ---
 
@@ -166,6 +166,14 @@ To add a section, create both locale files with the same keys and register them 
 - `components/charts/` — Recharts wrappers: Line, Area, Bar, Column, Pie, Radar, and Radial. The dashboard uses Line, Bar, and Pie. `matrix-chart` is commented out and not exported
 - `components/table/` — TanStack Table wrapper with search, column visibility, pagination, and row actions
 - `components/page-status/` — landing page, loading skeletons, and the "under development" screen
+
+### Landing page
+
+`components/page-status/landing-page/` renders Server Components; only the interactive examples are Client Components. Text is in `i18n/messages/landing/`.
+
+- `lib/sample-data.ts` holds one made-up person's figures. Every section uses them, and they apply the app's own rules (`lib/transaction/balance.ts`, `lib/saving-goal/progress.ts`). `__tests__/landing/` checks that the figures agree with each other
+- `components/ui/money-note.tsx` draws an account as a banknote divided by purpose. Its pattern is `public/landing/guilloche.svg`; its colors are the `--note-*` tokens in `app/globals.css`
+- When a feature ships or the roadmap changes, update the section that describes it and `roadmap-section`
 
 Some `components/ui/` files, such as `carousel`, `drawer`, `resizable`, and `input-otp`, are installed but not used by any page yet.
 

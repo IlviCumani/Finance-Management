@@ -1,0 +1,13 @@
+{
+  "title": "Rent, gym, music. Entered once.",
+  "description": "Choose the amount, the account and how often it repeats, from daily to yearly. When a payment is due, FinSanctuary records it for you. Taking a break? Switch it off.",
+  "names": {
+    "rent": "Rent",
+    "gym": "Gym",
+    "phone": "Phone",
+    "music": "Music"
+  },
+  "paused": "Paused",
+  "toggle": "{name} is active",
+  "total": "Recorded this month"
+}

@@ -1,0 +1,24 @@
+{
+  "title": "Regjistroje një herë. Bilancet përditësohen vetë.",
+  "description": "Shto llogarinë bankare, kursimet dhe paratë në portofol. Çdo e ardhur, shpenzim ose transfertë përditëson llogaritë që prek.",
+  "pick": "Zgjidh një transaksion për të parë çfarë ndryshon",
+  "names": {
+    "everyday": "E përditshme",
+    "savings": "Kursime",
+    "cash": "Para në dorë"
+  },
+  "transactions": {
+    "transfer": {
+      "name": "Kalo te kursimet",
+      "detail": "Transfertë nga E përditshme te Kursime"
+    },
+    "salary": {
+      "name": "Rroga",
+      "detail": "E ardhur në E përditshme"
+    },
+    "groceries": {
+      "name": "Ushqime",
+      "detail": "Shpenzim nga Para në dorë"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "title": "The whole month on one screen.",
+  "description": "See what you have, what came in and where it went, with six months of history for each account.",
+  "balance": "Total balance",
+  "income": "Income this month",
+  "expenses": "Expenses this month",
+  "trend": "Balance by account",
+  "breakdown": "Where it went, without subscriptions",
+  "caption": "Example figures for one month.",
+  "months": {
+    "jan": "Jan",
+    "feb": "Feb",
+    "mar": "Mar",
+    "apr": "Apr",
+    "may": "May",
+    "jun": "Jun"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "title": "I shkruan vetë. Askush nuk hyn në bankën tënde.",
+  "manual": {
+    "title": "Pa fjalëkalim banke",
+    "text": "FinSanctuary nuk është i lidhur me bankën tënde. Ti shton llogaritë dhe shumat që do të ndjekësh, dhe asgjë tjetër nuk hyn."
+  },
+  "own": {
+    "title": "Paratë e tua i sheh vetëm ti",
+    "text": "Çdo llogari, transaksion dhe objektiv i përket hyrjes tënde, dhe databaza nuk ia tregon asnjë përdoruesi tjetër."
+  },
+  "open": {
+    "title": "I hapur për këdo që do ta kontrollojë",
+    "text": "Aplikacioni është falas dhe kodi i tij është publik me licencën MIT."
+  },
+  "source": "Lexo kodin në GitHub"
+}
