@@ -48,7 +48,7 @@ Financial accounts (bank accounts, cash wallets, savings).
 **Key behaviors:**
 - The balance changes when transactions are created or deleted. The balance update and the transaction write are separate statements, not one database transaction
 - Archived accounts are hidden from the account pickers but keep their data
-- **Deleting an account also deletes its transactions and recurring transactions** (`ON DELETE CASCADE`). Transfers received from other accounts are kept, with `transferred_to_account_id` set to `NULL`
+- **Deleting an account also deletes its transactions, recurring transactions, and saving goals** (`ON DELETE CASCADE`). Transfers received from other accounts are kept, with `transferred_to_account_id` set to `NULL`
 
 See [accounts.md](accounts.md) for the feature behavior.
 
@@ -157,37 +157,53 @@ See [budgets.md](budgets.md) for spend computation and progress tracking details
 
 ---
 
-### `saving_goals` and `saving_goal_allocations`
+### `saving_goals`
 
-These tables exist in the database, but **no application code uses them yet**; the Savings page is a placeholder.
-
-**`saving_goals`**
+Things the user wants to buy, each funded from one account. Money set aside for a goal stays in the account's balance until the goal is purchased.
 
 | Column | Type | Description |
 |:---|:---|:---|
 | `id` | `uuid` (PK) | Auto-generated |
 | `user_id` | `uuid` (FK) | Owner |
-| `title` | `text` | Goal title |
+| `account_id` | `uuid` (FK) | The account the money is set aside from, references `accounts.id` (`ON DELETE CASCADE`) |
+| `title` | `text` | What the user is saving for |
 | `description` | `text` (nullable) | Optional notes |
-| `image_url` | `text` (nullable) | Optional image |
 | `target_amount` | `numeric` | Greater than 0 |
-| `current_saved_amount` | `numeric` | 0 or more (default `0`) |
-| `priority` | `text` | One of: `low`, `medium`, `high`, `critical` |
-| `status` | `text` | One of: `active` (default), `paused`, `completed`, `cancelled` |
+| `status` | `text` | `active` (default) or `completed` |
 | `target_date` | `date` (nullable) | Optional deadline |
-| `completed_at` | `timestamptz` (nullable) | Completion time |
-| `created_at`, `updated_at` | `timestamptz` | Timestamps; there is no `updated_at` trigger |
+| `completed_at` | `timestamptz` (nullable) | When the goal was marked as purchased |
+| `created_at` | `timestamptz` | Record creation timestamp |
+| `updated_at` | `timestamptz` | Last update timestamp |
 
-**`saving_goal_allocations`**
+**Key behaviors:**
+- The amount saved is **not stored**. It is computed from `saving_goal_allocations`
+- Marking a goal as purchased sets `status` and `completed_at` and records an `expense` transaction on the account. Only then does the balance go down
+- Deleting a goal deletes its allocations. A purchase transaction it recorded is kept
+- The insert and update policies also check that `account_id` is one of the user's accounts
+
+---
+
+### `saving_goal_allocations`
+
+An append-only ledger of money set aside for a goal and given back.
 
 | Column | Type | Description |
 |:---|:---|:---|
 | `id` | `uuid` (PK) | Auto-generated |
-| `saving_goal_id` | `uuid` (FK) | References `saving_goals.id`, deleted with the goal |
+| `user_id` | `uuid` (FK) | Owner |
+| `saving_goal_id` | `uuid` (FK) | References `saving_goals.id` (`ON DELETE CASCADE`) |
 | `amount` | `numeric` | Greater than 0 |
-| `type` | `text` | One of: `reserve`, `release` |
+| `type` | `text` | `reserve` (set aside) or `release` (given back) |
 | `note` | `text` (nullable) | Optional note |
 | `created_at` | `timestamptz` | Record creation timestamp |
+
+**Key behaviors:**
+- A goal's saved amount is the sum of its `reserve` rows minus its `release` rows
+- Rows are never updated: there is no UPDATE policy
+- The INSERT policy only accepts rows for one of the user's **active** goals
+- The limits on how much can be reserved or released are checked by the Server Actions, not the database
+
+See [savings.md](savings.md) for the rules and the UI.
 
 ---
 
@@ -202,7 +218,8 @@ auth.users
     │              │
     │              ├── N:1 ── transactions.account_id
     │              ├── N:1 ── transactions.transferred_to_account_id
-    │              └── N:1 ── recurring_transactions.account_id
+    │              ├── N:1 ── recurring_transactions.account_id
+    │              └── N:1 ── saving_goals.account_id
     │
     ├── 1:N ── transaction_categories
     │              │
@@ -270,7 +287,7 @@ CREATE TRIGGER create_default_transaction_categories_trigger
   FOR EACH ROW EXECUTE FUNCTION public.create_default_transaction_categories();
 ```
 
-Separate `BEFORE UPDATE` triggers maintain `updated_at` on `accounts`, `transaction_categories`, `transactions`, and `budget_categories`.
+Separate `BEFORE UPDATE` triggers maintain `updated_at` on `accounts`, `transaction_categories`, `transactions`, `budget_categories`, and `saving_goals`.
 
 ---
 
@@ -301,10 +318,11 @@ CREATE POLICY "Users can delete own records"
   USING (auth.uid() = user_id);
 ```
 
-Two tables differ:
+Three tables differ:
 
 - `profiles` compares `auth.uid()` with `id` and has only SELECT and UPDATE policies. Rows are created by the trigger, and users cannot delete them
-- `saving_goal_allocations` has no `user_id`; its policies check that the parent goal belongs to the user
+- `saving_goals` INSERT and UPDATE also require `account_id` to be one of the user's accounts
+- `saving_goal_allocations` has no UPDATE policy, and its INSERT policy also requires the goal to be one of the user's active goals
 
 Several Server Actions update or delete by `id` alone, so RLS is what stops them from touching another user's rows. Do not disable it.
 

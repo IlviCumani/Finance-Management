@@ -38,12 +38,13 @@ Use the switch in the accounts table or the edit form.
 | Existing transactions | Kept |
 | Dashboard totals and charts | Still included |
 | Active recurring transactions | **Still charged** by the CRON job. Pause them separately |
+| Saving goals | Kept, and money can still be set aside. The account is no longer offered for new goals |
 
 ---
 
 ## Deleting
 
-> **Warning:** Deleting an account permanently deletes its transactions and recurring transactions. The confirmation dialog does not mention this. Archive the account instead if you want to keep its history.
+> **Warning:** Deleting an account permanently deletes its transactions, recurring transactions, and saving goals. The confirmation dialog does not mention this. Archive the account instead if you want to keep its history.
 
 The database does this through `ON DELETE CASCADE`. Two effects on other accounts are worth knowing:
 

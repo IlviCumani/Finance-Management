@@ -1,0 +1,22 @@
+{
+  "savedOf": "nga {amount}",
+  "underfunded": "Pa mbulim",
+  "underfundedHint": "{account} ka më pak para se sa ke vendosur mënjanë për objektivat e saj.",
+  "pace": "Kurse {amount} në muaj për ta arritur deri më {date}",
+  "paceOverdue": "Data e synuar, {date}, ka kaluar",
+  "toGo": "Mungojnë {amount}",
+  "readyToBuy": "Gati për ta blerë",
+  "purchasedOn": "Blerë më {date}",
+  "actions": "Veprimet për {title}",
+  "addMoney": "Shto para",
+  "withdraw": "Tërhiq",
+  "history": "Historiku",
+  "markPurchased": "Shëno si të blerë",
+  "edit": "Ndrysho",
+  "delete": "Fshi",
+  "deleteTitle": "Fshi objektivin e kursimit",
+  "deleteDescription": "{amount} e vendosura mënjanë për “{title}” bëhen sërish të disponueshme. Bilanci i llogarisë nuk ndryshon.",
+  "deleteCompletedDescription": "“{title}” hiqet nga objektivat. Blerja e tij mbetet te transaksionet.",
+  "cancel": "Anulo",
+  "deleteSuccess": "Objektivi i kursimit u fshi"
+}

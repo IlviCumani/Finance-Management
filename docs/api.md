@@ -142,6 +142,37 @@ See [budgets.md](budgets.md) for spending computation and UI details.
 
 ---
 
+### Saving Goal Actions
+
+**File**: `app/(app-layout)/savings/actions.ts`
+
+| Action | Parameters | Returns | Description |
+|:---|:---|:---|:---|
+| `createSavingGoal(formData)` | `FormData` (see below) | `MutationResult` | Create a goal, optionally setting a starting amount aside |
+| `updateSavingGoal(formData)` | `FormData` (see below) | `MutationResult` | Update an active goal |
+| `deleteSavingGoal(id)` | `string` | `MutationResult` | Delete a goal and its allocations. A purchase it recorded is kept |
+| `reserveSavingGoalFunds(formData)` | `goalId`, `amount`, `note` | `MutationResult` | Set money aside for an active goal. The balance doesn't change |
+| `releaseSavingGoalFunds(formData)` | `goalId`, `amount`, `note` | `MutationResult` | Withdraw money set aside, up to what the goal holds |
+| `completeSavingGoal(formData)` | `goalId`, `amount`, `transactionCategoryId`, `transactionDate` | `MutationResult` | Mark an active goal as purchased and record `amount` as an expense on its account |
+
+**`createSavingGoal` / `updateSavingGoal` FormData fields:**
+
+| Field | Type | Required | Description |
+|:---|:---|:---|:---|
+| `title` | `string` | Yes | What the user is saving for |
+| `targetAmount` | `string` | Yes | Whole number greater than 0. On update, not below the amount saved |
+| `accountId` | `string` | Yes | The account the money is set aside from. Can change only while nothing is saved |
+| `targetDate` | `string` | No | `yyyy-MM-dd`. On create, not in the past |
+| `description` | `string` | No | Notes |
+| `initialAmount` | `string` | No | Create only. Whole number, at most the account's available amount |
+| `id` | `string` | Update only | Goal ID |
+
+`amount` in the other actions is a whole number greater than 0, `note` is optional, and `transactionDate` is an ISO timestamp that can't be in the future. `transactionCategoryId` must be one of the user's `expense` categories. Every action validates on the server with the schemas in `lib/saving-goal/saving-goal-validation.ts`. `completeSavingGoal` also revalidates `/transactions`, `/accounts` and `/dashboard`.
+
+See [savings.md](savings.md) for the rules and the UI.
+
+---
+
 ### Locale Action
 
 **File**: `app/(app-layout)/_components/app-header/locale.ts`
@@ -226,6 +257,9 @@ Every read lives in `lib/supabase/queries/`, one module per entity, next to the 
 | `getTransactionCategoriesByIds(ids)` | `transaction-category.ts` | `Array<TransactionCategory>` | Categories by ID, for joining onto transactions |
 | `listRecurringTransactions()` | `recurring-transaction.ts` | `Array<RecurringTransaction>` | Recurring transactions newest first, with their account joined |
 | `listBudgetCategories()` | `budget.ts` | `Array<BudgetCategory>` | Budget categories newest first, with this month's spend in `amount` |
+| `listSavingGoals()` | `saving-goal.ts` | `Array<SavingGoal>` | Saving goals newest first, with their account, allocations (newest first), `savedAmount` and `isUnderfunded` |
+| `getSavingGoalRow(db, id)` | `saving-goal.ts` | `SavingGoal_Response \| null` | One goal row, for Server Actions |
+| `getAccountFunds(db, accountId)` | `saving-goal.ts` | `AccountFunds \| null` | An account's balance, currency, and what its active goals have reserved, for checking a reservation |
 | `getLoggedUserProfile()` | `user-profile.ts` | `{ loggedUserDetails, user }` | The `profiles` row (snake_case, `Profile_Response`) and the auth user. Throws if the row is missing |
 
 The `toAccount`, `toTransactionCategory` and `toRecurringTransaction` mappers are exported from the same files.
@@ -240,6 +274,14 @@ The `toAccount`, `toTransactionCategory` and `toRecurringTransaction` mappers ar
 | `deleteTransactionById(db, id)` | Reads the row, reverses its balance changes, then deletes it |
 
 Both use `balanceChanges()` from `lib/transaction/balance.ts`. See [transactions.md](transactions.md#how-balances-change).
+
+### Saving Goal Mutations
+
+**File**: `lib/supabase/mutations/saving-goal.ts`
+
+| Function | Description |
+|:---|:---|
+| `completeGoal(db, goal, purchase)` | Marks the goal completed only if it is still active, then records the expense with `insertTransaction()`. If recording fails, the goal goes back to active |
 
 ---
 

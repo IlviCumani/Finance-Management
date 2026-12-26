@@ -3,7 +3,7 @@
  * to check what was written (balances, owners) rather than which methods were
  * called. Supports the subset the app uses: select (with a column list),
  * insert, update, delete, eq, in, gte, lte, order, single, maybeSingle and
- * overrideTypes.
+ * overrideTypes. `select()` after a write returns the written rows.
  */
 
 type Row = Record<string, unknown>
@@ -40,6 +40,7 @@ export function createFakeSupabase(seed: Record<string, Array<Row>> = {}) {
   function from(table: string) {
     let operation: Operation = "select"
     let columns: Array<string> | null = null
+    let returning = false
     let values: Row = {}
     let cardinality: "many" | "single" | "maybeSingle" = "many"
     let ordering: { column: string; ascending: boolean } | null = null
@@ -55,12 +56,13 @@ export function createFakeSupabase(seed: Record<string, Array<Row>> = {}) {
       const matches = all.filter((row) => filters.every((f) => f(row)))
 
       if (operation === "insert") {
-        all.push({ id: `${table}-${nextId++}`, ...values })
-        return { data: null, error: null }
+        const inserted = { id: `${table}-${nextId++}`, ...values }
+        all.push(inserted)
+        return written([inserted])
       }
       if (operation === "update") {
         for (const row of matches) Object.assign(row, values)
-        return { data: null, error: null }
+        return written(matches)
       }
       if (operation === "delete") {
         tables.set(
@@ -88,8 +90,14 @@ export function createFakeSupabase(seed: Record<string, Array<Row>> = {}) {
       }
     }
 
+    function written(changed: Array<Row>): Response {
+      if (!returning) return { data: null, error: null }
+      return { data: changed.map((row) => project(row, columns)), error: null }
+    }
+
     const builder = {
       select(columnList = "*") {
+        returning = operation !== "select"
         columns =
           columnList === "*"
             ? null

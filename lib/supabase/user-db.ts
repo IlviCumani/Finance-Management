@@ -10,6 +10,8 @@ export type UserTable =
   | "transaction_categories"
   | "recurring_transactions"
   | "budget_categories"
+  | "saving_goals"
+  | "saving_goal_allocations"
 
 type Values = Record<string, unknown>
 

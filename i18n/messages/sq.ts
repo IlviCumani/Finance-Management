@@ -14,6 +14,7 @@ import settings from "./settings/settings-sq"
 import recurringTransactions from "./recurringTransactions/recurringTransactions-sq"
 import dashboard from "./dashboard/dashboard-sq"
 import budgets from "./budgets/budgets-sq"
+import savings from "./savings/savings-sq"
 
 const messages = {
   common,
@@ -32,6 +33,7 @@ const messages = {
   recurringTransactions,
   dashboard,
   budgets,
+  savings,
 } as const
 
 export default messages

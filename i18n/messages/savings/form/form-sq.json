@@ -1,0 +1,16 @@
+{
+  "addTitle": "Objektiv i ri kursimi",
+  "editTitle": "Ndrysho objektivin e kursimit",
+  "title": "Për çfarë po kursen?",
+  "titlePlaceholder": "p.sh. Laptop i ri",
+  "targetAmount": "Shuma e synuar",
+  "account": "Llogaria",
+  "accountOption": "{name} · {amount} në dispozicion",
+  "accountLocked": "Llogaria nuk mund të ndryshohet sa kohë ka para mënjanë. Tërhiqi ato më parë.",
+  "targetDate": "Data e synuar (opsionale)",
+  "initialAmount": "Vendos mënjanë tani (opsionale)",
+  "initialAmountHint": "Në këtë llogari ke deri në {amount} në dispozicion.",
+  "description": "Shënime (opsionale)",
+  "createdSuccess": "Objektivi i kursimit u krijua",
+  "updatedSuccess": "Objektivi i kursimit u përditësua"
+}

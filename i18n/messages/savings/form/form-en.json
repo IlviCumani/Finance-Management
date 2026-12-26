@@ -1,0 +1,16 @@
+{
+  "addTitle": "New saving goal",
+  "editTitle": "Edit saving goal",
+  "title": "What are you saving for?",
+  "titlePlaceholder": "e.g. New laptop",
+  "targetAmount": "Target amount",
+  "account": "Account",
+  "accountOption": "{name} · {amount} available",
+  "accountLocked": "The account can't change while money is set aside. Withdraw it first.",
+  "targetDate": "Target date (optional)",
+  "initialAmount": "Set aside now (optional)",
+  "initialAmountHint": "Up to {amount} is available on this account.",
+  "description": "Notes (optional)",
+  "createdSuccess": "Saving goal created",
+  "updatedSuccess": "Saving goal updated"
+}

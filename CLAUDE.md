@@ -1,11 +1,11 @@
 # FinSanctuary
 
-Personal finance app: accounts, transactions, recurring transactions, budgets and a dashboard.
+Personal finance app: accounts, transactions, recurring transactions, budgets, saving goals and a dashboard.
 Next.js 16 App Router, React 19, strict TypeScript, Supabase (Postgres, Auth, RLS), Tailwind v4, shadcn/ui, next-intl.
 
 There is no separate backend. Server Components call the read functions in `lib/supabase/queries/`, and mutations happen in Server Actions. The only API route is the recurring-transactions cron.
 
-`savings`, `analytics`, and the settings pages `profile`, `preferences`, `security` and `notifications` are placeholders that render `UnderDevelopment`.
+`analytics` and the settings pages `profile`, `preferences`, `security` and `notifications` are placeholders that render `UnderDevelopment`.
 
 ## Documentation
 
@@ -22,6 +22,7 @@ Read the matching doc before working on an area, and update it in the same chang
 | Transactions, transfers, account balances | `docs/transactions.md` |
 | Recurring transactions, cron | `docs/subscriptions.md` |
 | Budgets, spend computation | `docs/budgets.md` |
+| Saving goals, reserving money | `docs/savings.md` |
 | Env vars, hosting | `docs/deployment.md` |
 
 When a doc and the code disagree, the code wins; fix the doc or point out the mismatch. The docs were checked against the code and the live database schema on 2026-12-26.
