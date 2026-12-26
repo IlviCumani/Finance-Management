@@ -18,5 +18,12 @@
   "deleteDescription": "The {amount} set aside for “{title}” becomes available again. Your account balance doesn't change.",
   "deleteCompletedDescription": "“{title}” is removed from your goals. Its purchase stays in your transactions.",
   "cancel": "Cancel",
-  "deleteSuccess": "Saving goal deleted"
+  "deleteSuccess": "Saving goal deleted",
+  "openGallery": "View images of {title}",
+  "galleryTitle": "Images of {title}",
+  "imageCount": "{count, plural, one {# image} other {# images}}",
+  "imageAlt": "{title}, image {index} of {count}",
+  "imageUnavailable": "Image unavailable",
+  "previousImage": "Previous image",
+  "nextImage": "Next image"
 }

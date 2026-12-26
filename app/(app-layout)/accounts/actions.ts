@@ -1,5 +1,6 @@
 "use server"
 
+import { deleteWithGoalImages } from "@/lib/supabase/mutations/saving-goal-images"
 import { toMutationResult, type MutationResult } from "@/lib/supabase/result"
 import { getUserDb } from "@/lib/supabase/user-db"
 
@@ -36,8 +37,26 @@ export async function updateAccount(
   )
 }
 
+/**
+ * Deletes an account. Its transactions, recurring transactions and saving
+ * goals go with it (`ON DELETE CASCADE`), and so do the goals' image files.
+ */
 export async function deleteAccount(id: string): Promise<MutationResult> {
   const db = await getUserDb()
+  const goals = await db
+    .select("saving_goals", "id")
+    .eq("account_id", id)
+    .overrideTypes<Array<{ id: string }>, { merge: false }>()
+  if (goals.error) {
+    return { error: goals.error.message }
+  }
 
-  return toMutationResult(await db.remove("accounts", id), PATH)
+  return toMutationResult(
+    await deleteWithGoalImages(
+      db,
+      goals.data.map((goal) => goal.id),
+      () => db.remove("accounts", id)
+    ),
+    PATH
+  )
 }

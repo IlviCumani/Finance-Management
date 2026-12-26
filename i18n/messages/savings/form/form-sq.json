@@ -12,5 +12,7 @@
   "initialAmountHint": "Në këtë llogari ke deri në {amount} në dispozicion.",
   "description": "Shënime (opsionale)",
   "createdSuccess": "Objektivi i kursimit u krijua",
-  "updatedSuccess": "Objektivi i kursimit u përditësua"
+  "updatedSuccess": "Objektivi i kursimit u përditësua",
+  "images": "Imazhe (opsionale)",
+  "uploadFailed": "Imazhet nuk u ngarkuan. Provo përsëri."
 }

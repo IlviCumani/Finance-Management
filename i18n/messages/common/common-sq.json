@@ -14,5 +14,15 @@
   "edit": "Ndrysho",
   "delete": "Fshi",
   "deleteConfirmTitle": "A jeni plotësisht i sigurt?",
-  "deleteConfirmDefaultDescription": "Ky veprim nuk mund të zhbëhet."
+  "deleteConfirmDefaultDescription": "Ky veprim nuk mund të zhbëhet.",
+  "imageUpload": {
+    "add": "Shto imazh",
+    "remove": "Hiq imazhin",
+    "makeCover": "Përdore si kopertinë",
+    "cover": "Kopertina",
+    "hint": "JPEG, PNG ose WebP, deri në {size} MB secili, jo më shumë se {max} imazhe. I pari është kopertina.",
+    "tooLarge": "{name} është më i madh se {size} MB",
+    "unsupportedType": "{name} nuk është imazh JPEG, PNG ose WebP",
+    "tooMany": "Mund të shtosh deri në {max} imazhe"
+  }
 }

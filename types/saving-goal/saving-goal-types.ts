@@ -36,6 +36,24 @@ export type SavingGoalAllocation_Response = {
   created_at: string
 }
 
+export type SavingGoalImage = {
+  id: string
+  /** The object's path in the `saving-goal-images` bucket. */
+  path: string
+  /** A signed link valid for an hour, or `null` if it couldn't be created. */
+  url: string | null
+  position: number
+}
+
+export type SavingGoalImage_Response = {
+  id: string
+  user_id: string
+  saving_goal_id: string
+  storage_path: string
+  position: number
+  created_at: string
+}
+
 export type SavingGoal = {
   id: string
   userId: string
@@ -53,6 +71,8 @@ export type SavingGoal = {
   account: Account | null
   /** Newest first. */
   allocations: Array<SavingGoalAllocation>
+  /** In display order; the first is the cover. */
+  images: Array<SavingGoalImage>
   /**
    * The account's balance is below what its active goals have reserved, so
    * this goal's money may already have been spent. Always `false` once

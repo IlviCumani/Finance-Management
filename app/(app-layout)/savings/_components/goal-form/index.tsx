@@ -6,22 +6,31 @@ import { useTranslations } from "next-intl"
 import { useEffect, useMemo, useState } from "react"
 import { Controller } from "react-hook-form"
 import { toast } from "sonner"
+import * as z from "zod"
 
 import { FormSheetWrapper } from "@/app/(app-layout)/_components/form-sheet-wrapper"
 import {
   DateFormField,
+  ImageUploadFormField,
   InputFormField,
   SelectFormField,
   TextareaFormField,
+  type ImageItem,
 } from "@/components/form-fields"
 import { FieldGroup } from "@/components/ui/field"
 import { useForm } from "@/hooks/use-form"
 import { formatCurrency } from "@/lib/format/number-format"
 import {
   createSavingGoalSchema,
+  MAX_GOAL_IMAGES,
   toDateOnly,
   type SavingGoalInput,
 } from "@/lib/saving-goal/saving-goal-validation"
+import {
+  removeFromStorage,
+  uploadToStorage,
+} from "@/lib/supabase/storage/browser"
+import { SAVING_GOAL_IMAGES } from "@/lib/supabase/storage/buckets"
 import type { SavingGoal } from "@/types/saving-goal/saving-goal-types"
 
 import { createSavingGoal, updateSavingGoal } from "../../actions"
@@ -35,8 +44,16 @@ type GoalFormProps = {
   goal?: SavingGoal
 }
 
-function defaultValues(goal?: SavingGoal): SavingGoalInput {
+type GoalFormValues = SavingGoalInput & { images: Array<ImageItem> }
+
+function defaultValues(goal?: SavingGoal): GoalFormValues {
   return {
+    images: (goal?.images ?? []).map((image) => ({
+      kind: "stored",
+      key: image.id,
+      path: image.path,
+      url: image.url,
+    })),
     title: goal?.title ?? "",
     description: goal?.description ?? "",
     targetAmount: goal ? String(goal.targetAmount) : "",
@@ -48,13 +65,16 @@ function defaultValues(goal?: SavingGoal): SavingGoalInput {
 
 export function GoalForm({ open, onOpenChange, goal }: GoalFormProps) {
   const t = useTranslations("savings.form")
-  const { accounts, availableOn } = useSavingsContext()
+  const { userId, accounts, availableOn } = useSavingsContext()
   const messages = useValidationMessages()
   const schema = useMemo(
-    () => createSavingGoalSchema(messages, goal ? "edit" : "create"),
+    () =>
+      createSavingGoalSchema(messages, goal ? "edit" : "create").extend({
+        images: z.array(z.custom<ImageItem>()).max(MAX_GOAL_IMAGES),
+      }),
     [messages, goal]
   )
-  const form = useForm<SavingGoalInput>({
+  const form = useForm<GoalFormValues>({
     resolver: zodResolver(schema),
     defaultValues: defaultValues(goal),
   })
@@ -100,9 +120,33 @@ export function GoalForm({ open, onOpenChange, goal }: GoalFormProps) {
     onOpenChange(nextOpen)
   }
 
-  async function onSubmit(values: SavingGoalInput) {
+  async function onSubmit(values: GoalFormValues) {
     setIsLoading(true)
+
+    // Upload the new images first; the action stores only their paths.
+    const newImages = values.images.filter((image) => image.kind === "new")
+    const uploaded = await uploadToStorage(
+      SAVING_GOAL_IMAGES,
+      userId,
+      newImages.map((image) => image.file)
+    )
+    if (uploaded.error) {
+      setIsLoading(false)
+      setError(t("uploadFailed"))
+      return
+    }
+    const uploadedPaths = uploaded.data ?? []
+    const pathByKey = new Map(
+      newImages.map((image, index) => [image.key, uploadedPaths[index]])
+    )
+
     const formData = new FormData()
+    for (const image of values.images) {
+      formData.append(
+        "imagePaths",
+        image.kind === "stored" ? image.path : pathByKey.get(image.key)!
+      )
+    }
     formData.append("title", values.title)
     formData.append("description", values.description)
     formData.append("targetAmount", values.targetAmount)
@@ -120,6 +164,8 @@ export function GoalForm({ open, onOpenChange, goal }: GoalFormProps) {
     setIsLoading(false)
 
     if (error) {
+      // The goal didn't change, so the files just uploaded aren't used.
+      await removeFromStorage(SAVING_GOAL_IMAGES, uploadedPaths)
       setError(error)
       return
     }
@@ -208,6 +254,19 @@ export function GoalForm({ open, onOpenChange, goal }: GoalFormProps) {
                 label={t("targetDate")}
                 field={field}
                 fieldState={fieldState}
+              />
+            )}
+          />
+          <Controller
+            control={form.control}
+            name="images"
+            render={({ field, fieldState }) => (
+              <ImageUploadFormField
+                label={t("images")}
+                field={field}
+                fieldState={fieldState}
+                bucket={SAVING_GOAL_IMAGES}
+                maxFiles={MAX_GOAL_IMAGES}
               />
             )}
           />

@@ -6,6 +6,7 @@ import {
   checkRelease,
   checkReserve,
   createCompletionSchema,
+  createImagePathsSchema,
   createSavingGoalSchema,
   parseSavingGoalFormData,
   validate,
@@ -22,6 +23,7 @@ const messages: SavingGoalValidationMessages = {
   transactionCategoryRequired: "transactionCategoryRequired",
   transactionDateRequired: "transactionDateRequired",
   transactionDateFuture: "transactionDateFuture",
+  tooManyImages: "tooManyImages",
 }
 
 const goal = {
@@ -208,5 +210,25 @@ describe("checkGoalEdit", () => {
         { targetAmount: 500, accountId: "acc-1" }
       )
     ).toEqual({ reason: "goalNotActive" })
+  })
+})
+
+describe("createImagePathsSchema", () => {
+  const schema = createImagePathsSchema(messages)
+  const paths = (count: number) =>
+    Array.from({ length: count }, (_, i) => `user-123/${i}.jpg`)
+
+  it("accepts up to five images", () => {
+    expect(validate(schema, paths(5)).success).toBe(true)
+    expect(validate(schema, paths(6))).toEqual({
+      success: false,
+      error: "tooManyImages",
+    })
+  })
+
+  it("rejects the same image twice", () => {
+    expect(validate(schema, ["user-123/a.jpg", "user-123/a.jpg"]).success).toBe(
+      false
+    )
   })
 })

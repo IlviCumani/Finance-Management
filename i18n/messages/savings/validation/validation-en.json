@@ -17,5 +17,7 @@
   "accountLocked": "Withdraw the money set aside before changing the account",
   "goalNotActive": "This goal has already been purchased",
   "goalNotFound": "Saving goal not found",
-  "accountNotFound": "Account not found"
+  "accountNotFound": "Account not found",
+  "tooManyImages": "A goal can have at most 5 images",
+  "imageNotFound": "An image couldn't be found. Upload it again."
 }

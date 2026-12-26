@@ -12,5 +12,7 @@
   "initialAmountHint": "Up to {amount} is available on this account.",
   "description": "Notes (optional)",
   "createdSuccess": "Saving goal created",
-  "updatedSuccess": "Saving goal updated"
+  "updatedSuccess": "Saving goal updated",
+  "images": "Images (optional)",
+  "uploadFailed": "The images couldn't be uploaded. Try again."
 }

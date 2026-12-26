@@ -17,5 +17,7 @@
   "accountLocked": "Tërhiq paratë e vendosura mënjanë para se të ndryshosh llogarinë",
   "goalNotActive": "Ky objektiv është blerë tashmë",
   "goalNotFound": "Objektivi i kursimit nuk u gjet",
-  "accountNotFound": "Llogaria nuk u gjet"
+  "accountNotFound": "Llogaria nuk u gjet",
+  "tooManyImages": "Një objektiv mund të ketë deri në 5 imazhe",
+  "imageNotFound": "Një imazh nuk u gjet. Ngarkoje përsëri."
 }

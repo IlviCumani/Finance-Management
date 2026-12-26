@@ -19,7 +19,11 @@ export type SavingGoalValidationMessages = {
   transactionCategoryRequired: string
   transactionDateRequired: string
   transactionDateFuture: string
+  tooManyImages: string
 }
+
+/** The most images a goal can have. */
+export const MAX_GOAL_IMAGES = 5
 
 export type SavingGoalFormMode = "create" | "edit"
 
@@ -62,6 +66,17 @@ export function createSavingGoalSchema(
       .regex(/^\d*$/, messages.amountWholeNumber)
       .optional(),
   })
+}
+
+/**
+ * The goal's images as storage paths, in display order. Whether each path is
+ * the user's and was uploaded is checked against storage separately.
+ */
+export function createImagePathsSchema(messages: SavingGoalValidationMessages) {
+  return z
+    .array(z.string().min(1))
+    .max(MAX_GOAL_IMAGES, messages.tooManyImages)
+    .refine((paths) => new Set(paths).size === paths.length)
 }
 
 /** Adding money to a goal or withdrawing it. */
@@ -118,6 +133,12 @@ export function parseSavingGoalFormData(formData: FormData) {
     targetDate: date(text(formData, "targetDate"), parseISO),
     initialAmount: text(formData, "initialAmount"),
   }
+}
+
+export function parseImagePathsFormData(formData: FormData): Array<string> {
+  return formData
+    .getAll("imagePaths")
+    .filter((value): value is string => typeof value === "string")
 }
 
 export function parseAllocationFormData(formData: FormData) {

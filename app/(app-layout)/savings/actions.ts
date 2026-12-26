@@ -11,9 +11,11 @@ import {
   checkReserve,
   createAllocationSchema,
   createCompletionSchema,
+  createImagePathsSchema,
   createSavingGoalSchema,
   parseAllocationFormData,
   parseCompletionFormData,
+  parseImagePathsFormData,
   parseSavingGoalFormData,
   toDateOnly,
   validate,
@@ -22,11 +24,19 @@ import {
 } from "@/lib/saving-goal/saving-goal-validation"
 import { completeGoal } from "@/lib/supabase/mutations/saving-goal"
 import {
+  deleteWithGoalImages,
+  setGoalImages,
+} from "@/lib/supabase/mutations/saving-goal-images"
+import {
   getAccountFunds,
   getSavingGoalRow,
   type AccountFunds,
 } from "@/lib/supabase/queries/saving-goal"
-import { toMutationResult, type MutationResult } from "@/lib/supabase/result"
+import {
+  toMutationResult,
+  type MutationResult,
+  type WriteOutcome,
+} from "@/lib/supabase/result"
 import { getUserDb, type UserDb } from "@/lib/supabase/user-db"
 import {
   AllocationType,
@@ -37,6 +47,11 @@ import { TransactionCategoryTypeEnum } from "@/types/transaction-category/transa
 
 const PATH = "/savings"
 
+/**
+ * Creates a goal with its starting amount and images. `imagePaths` (repeated)
+ * are files the browser already uploaded to the user's folder, in display
+ * order.
+ */
 export async function createSavingGoal(
   formData: FormData
 ): Promise<MutationResult> {
@@ -48,6 +63,13 @@ export async function createSavingGoal(
   )
   if (!input.success) {
     return { error: input.error }
+  }
+  const imagePaths = validate(
+    createImagePathsSchema(validationMessages(t)),
+    parseImagePathsFormData(formData)
+  )
+  if (!imagePaths.success) {
+    return { error: imagePaths.error }
   }
 
   const funds = await getAccountFunds(db, input.data.accountId)
@@ -80,23 +102,24 @@ export async function createSavingGoal(
     target_amount: targetAmount,
     target_date: toDateOnly(input.data.targetDate) || null,
   })
-  if (created.error || initialAmount === 0) {
+  if (created.error) {
     return toMutationResult(created, PATH)
   }
 
-  const reserved = await db.insert("saving_goal_allocations", {
-    saving_goal_id: id,
-    amount: initialAmount,
-    type: AllocationType.RESERVE,
-    note: null,
-  })
-  if (reserved.error) {
-    // Don't leave a goal behind without the money the user asked to set aside.
+  const filled = await fillNewGoal(db, id, initialAmount, imagePaths.data)
+  if (filled.error) {
+    // Don't leave a goal behind without the money or images the user added.
+    // Deleting it also deletes any allocation or image rows already written.
     await db.remove("saving_goals", id)
   }
-  return toMutationResult(reserved, PATH)
+  return toMutationResult(filled, PATH)
 }
 
+/**
+ * Updates an active goal. `imagePaths` (repeated) is the full list of its
+ * images in display order: paths it doesn't have yet must already be
+ * uploaded, and images left out are deleted.
+ */
 export async function updateSavingGoal(
   formData: FormData
 ): Promise<MutationResult> {
@@ -109,6 +132,13 @@ export async function updateSavingGoal(
   )
   if (!input.success) {
     return { error: input.error }
+  }
+  const imagePaths = validate(
+    createImagePathsSchema(validationMessages(t)),
+    parseImagePathsFormData(formData)
+  )
+  if (!imagePaths.success) {
+    return { error: imagePaths.error }
   }
 
   const loaded = await loadGoal(db, id, t)
@@ -142,6 +172,11 @@ export async function updateSavingGoal(
     }
   }
 
+  const images = await setGoalImages(db, id, imagePaths.data)
+  if (images.error) {
+    return toMutationResult(images, PATH)
+  }
+
   return toMutationResult(
     await db.update("saving_goals", id, {
       account_id: input.data.accountId,
@@ -154,11 +189,17 @@ export async function updateSavingGoal(
   )
 }
 
-/** Deletes a goal and its allocations. A purchase it recorded is kept. */
+/**
+ * Deletes a goal with its allocations and images, files included. A purchase
+ * it recorded is kept.
+ */
 export async function deleteSavingGoal(id: string): Promise<MutationResult> {
   const db = await getUserDb()
 
-  return toMutationResult(await db.remove("saving_goals", id), PATH)
+  return toMutationResult(
+    await deleteWithGoalImages(db, [id], () => db.remove("saving_goals", id)),
+    PATH
+  )
 }
 
 /** Sets money aside for a goal. The account's balance doesn't change. */
@@ -230,6 +271,28 @@ export async function completeSavingGoal(
     revalidatePath("/dashboard")
   }
   return result
+}
+
+/** Writes a new goal's starting amount and images. */
+async function fillNewGoal(
+  db: UserDb,
+  goalId: string,
+  initialAmount: number,
+  imagePaths: Array<string>
+): Promise<WriteOutcome> {
+  if (initialAmount > 0) {
+    const reserved = await db.insert("saving_goal_allocations", {
+      saving_goal_id: goalId,
+      amount: initialAmount,
+      type: AllocationType.RESERVE,
+      note: null,
+    })
+    if (reserved.error) return reserved
+  }
+  if (imagePaths.length > 0) {
+    return setGoalImages(db, goalId, imagePaths)
+  }
+  return { error: null }
 }
 
 async function recordAllocation(
@@ -333,5 +396,6 @@ function validationMessages(t: Translator): SavingGoalValidationMessages {
     transactionCategoryRequired: t("transactionCategoryRequired"),
     transactionDateRequired: t("transactionDateRequired"),
     transactionDateFuture: t("transactionDateFuture"),
+    tooManyImages: t("tooManyImages"),
   }
 }

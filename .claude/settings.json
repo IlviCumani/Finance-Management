@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__claude_ai_Supabase__apply_migration",
+      "mcp__claude_ai_Supabase__execute_sql",
+      "mcp__claude_ai_Supabase__get_advisors",
+      "Bash(python3 -)",
+      "Bash(npm run *)",
+      "Bash(sed -i '' 's/requireUser: async \\(\\) => \\({ id: USER, email: \"test@example.com\" }\\),/requireUser: async \\(\\) => \\({ id: \"user-123\", email: \"test@example.com\" }\\),/' __tests__/savings/saving-goal-images.test.ts)",
+      "Bash(npx vitest *)"
+    ]
+  }
+}

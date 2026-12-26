@@ -11,19 +11,20 @@ There is no separate backend. Server Components call the read functions in `lib/
 
 Read the matching doc before working on an area, and update it in the same change when behavior changes.
 
-| Working on | Read |
-|:---|:---|
-| Structure, Supabase clients, general patterns | `docs/architecture.md` |
-| Tables, columns, RLS | `docs/database.md` |
-| Server Action signatures, FormData fields, query functions | `docs/api.md` |
-| Login, Google OAuth, sessions, route protection | `docs/authentication.md` |
-| Dashboard figures and charts | `docs/dashboard.md` |
-| Accounts, archiving, deletion | `docs/accounts.md` |
-| Transactions, transfers, account balances | `docs/transactions.md` |
-| Recurring transactions, cron | `docs/subscriptions.md` |
-| Budgets, spend computation | `docs/budgets.md` |
-| Saving goals, reserving money | `docs/savings.md` |
-| Env vars, hosting | `docs/deployment.md` |
+| Working on                                                 | Read                     |
+| :--------------------------------------------------------- | :----------------------- |
+| Structure, Supabase clients, general patterns              | `docs/architecture.md`   |
+| Tables, columns, RLS                                       | `docs/database.md`       |
+| Server Action signatures, FormData fields, query functions | `docs/api.md`            |
+| Login, Google OAuth, sessions, route protection            | `docs/authentication.md` |
+| Dashboard figures and charts                               | `docs/dashboard.md`      |
+| Accounts, archiving, deletion                              | `docs/accounts.md`       |
+| Transactions, transfers, account balances                  | `docs/transactions.md`   |
+| Recurring transactions, cron                               | `docs/subscriptions.md`  |
+| Budgets, spend computation                                 | `docs/budgets.md`        |
+| Saving goals, reserving money                              | `docs/savings.md`        |
+| File uploads, storage buckets, signed links                | `docs/storage.md`        |
+| Env vars, hosting                                          | `docs/deployment.md`     |
 
 When a doc and the code disagree, the code wins; fix the doc or point out the mismatch. The docs were checked against the code and the live database schema on 2026-12-26.
 
@@ -35,15 +36,15 @@ For Next.js APIs, use the version-matched docs in `node_modules/next/dist/docs/`
 
 Skills are in `.claude/skills/`. Load the matching one before starting:
 
-| Task | Skill |
-|:---|:---|
-| Implementing, fixing, refactoring, testing or designing code | `good-engineering` |
-| New or redesigned pages and UI | `design-taste-frontend` |
-| Building an animation or transition | `animate` |
-| Finding where motion would help (proposes only) | `find-animation-opportunities` |
-| Touch, viewport or phone-specific behavior | `mobile-native` |
-| Writing or editing docs, README, guides | `write-good-docs` |
-| Reviewing motion code | `review-animations` (only the user can start it, with `/review-animations`) |
+| Task                                                         | Skill                                                                       |
+| :----------------------------------------------------------- | :-------------------------------------------------------------------------- |
+| Implementing, fixing, refactoring, testing or designing code | `good-engineering`                                                          |
+| New or redesigned pages and UI                               | `design-taste-frontend`                                                     |
+| Building an animation or transition                          | `animate`                                                                   |
+| Finding where motion would help (proposes only)              | `find-animation-opportunities`                                              |
+| Touch, viewport or phone-specific behavior                   | `mobile-native`                                                             |
+| Writing or editing docs, README, guides                      | `write-good-docs`                                                           |
+| Reviewing motion code                                        | `review-animations` (only the user can start it, with `/review-animations`) |
 
 This project's conventions override a skill's generic advice. `.claude/skills` and `.continue/skills` are symlinks; the real files are in `.agents/skills`. They are third-party (tracked in `skills-lock.json`), so don't edit them unless asked.
 
@@ -81,6 +82,7 @@ Remove entries from this list once they are fixed.
 - `app/(app-layout)/<feature>/`: `page.tsx`, `loading.tsx`, `actions.ts` (mutations only), and `_components/<name>/index.tsx`
 - `lib/supabase/queries/<entity>.ts`: every read, with the row mapper for that entity (`toAccount`, ...)
 - `lib/supabase/mutations/`: writes that must keep several rows consistent, such as a transaction and its balances
+- `lib/supabase/storage/`: buckets, object paths, browser uploads, and server-side signed links and removal. Tables store object paths, never URLs
 - `lib/supabase/user-db.ts` and `result.ts`: `getUserDb()`, `QueryResult`, `MutationResult`, `toMutationResult()`
 - `lib/<domain>/`: pure logic and validation shared by client and server, such as `lib/transaction/balance.ts`
 - `types/<entity>/`: `Entity` (camelCase, used by the app) and `Entity_Response` (snake_case, the DB row)

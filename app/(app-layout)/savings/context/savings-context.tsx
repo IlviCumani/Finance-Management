@@ -11,6 +11,8 @@ import {
 } from "@/types/transaction-category/transaction-category-types"
 
 type SavingsContextType = {
+  /** The signed-in user, whose storage folder images are uploaded to. */
+  userId: string
   goals: Array<SavingGoal>
   /** Accounts offered in the goal form: not archived. */
   accounts: Array<Account>
@@ -23,6 +25,7 @@ const SavingsContext = createContext<SavingsContextType | null>(null)
 
 type SavingsProviderProps = {
   children: React.ReactNode
+  userId: string
   goals: Array<SavingGoal>
   accounts: Array<Account>
   transactionCategories: Array<TransactionCategory>
@@ -30,6 +33,7 @@ type SavingsProviderProps = {
 
 export function SavingsProvider({
   children,
+  userId,
   goals,
   accounts,
   transactionCategories,
@@ -37,6 +41,7 @@ export function SavingsProvider({
   const value = useMemo(() => {
     const reserved = reservedByAccount(goals)
     return {
+      userId,
       goals,
       accounts,
       expenseCategories: transactionCategories.filter(
@@ -45,7 +50,7 @@ export function SavingsProvider({
       availableOn: (account: Account) =>
         availableBalance(account.currentBalance, reserved.get(account.id) ?? 0),
     }
-  }, [goals, accounts, transactionCategories])
+  }, [userId, goals, accounts, transactionCategories])
 
   return (
     <SavingsContext.Provider value={value}>{children}</SavingsContext.Provider>

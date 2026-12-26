@@ -18,6 +18,7 @@ export function useValidationMessages(): SavingGoalValidationMessages {
       transactionCategoryRequired: t("transactionCategoryRequired"),
       transactionDateRequired: t("transactionDateRequired"),
       transactionDateFuture: t("transactionDateFuture"),
+      tooManyImages: t("tooManyImages"),
     }),
     [t]
   )

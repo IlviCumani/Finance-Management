@@ -5,6 +5,7 @@ import {
   CheckmarkCircle02Icon,
   Delete02Icon,
   Edit02Icon,
+  ImageNotFound01Icon,
   MinusSignIcon,
   MoreHorizontalIcon,
   PlusSignIcon,
@@ -12,6 +13,7 @@ import {
 } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { parseISO } from "date-fns"
+import Image from "next/image"
 import { useTranslations } from "next-intl"
 import { useRef, useState } from "react"
 import { toast } from "sonner"
@@ -59,9 +61,11 @@ import { useSavingsContext } from "../../context/savings-context"
 import { AllocationForm } from "../allocation-form"
 import { CompleteGoalForm } from "../complete-goal-form"
 import { GoalForm } from "../goal-form"
+import { GoalGallery } from "../goal-gallery"
 import { GoalHistory } from "../goal-history"
 
-type OpenSheet = "edit" | "reserve" | "release" | "complete" | "history" | null
+type OpenSheet =
+  "edit" | "reserve" | "release" | "complete" | "history" | "gallery" | null
 
 export function GoalCard({ goal }: { goal: SavingGoal }) {
   const t = useTranslations("savings.card")
@@ -72,6 +76,7 @@ export function GoalCard({ goal }: { goal: SavingGoal }) {
   const skipOpenRef = useRef(false)
 
   const isActive = goal.status === SavingGoalStatus.ACTIVE
+  const cover = goal.images[0]
   const currency = goal.account?.currency
   const remaining = goal.targetAmount - goal.savedAmount
   const percent = progressPercent(goal.savedAmount, goal.targetAmount)
@@ -123,8 +128,39 @@ export function GoalCard({ goal }: { goal: SavingGoal }) {
     <>
       <Card
         onClick={handleCardClick}
-        className={cn("h-full", isActive && "cursor-pointer")}
+        className={cn("h-full", isActive && "cursor-pointer", cover && "pt-0")}
       >
+        {cover ? (
+          <button
+            type="button"
+            onClick={(event) => {
+              event.stopPropagation()
+              setSheet("gallery")
+            }}
+            aria-label={t("openGallery", { title: goal.title })}
+            className="relative aspect-[16/9] w-full overflow-hidden bg-muted outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
+          >
+            {cover.url ? (
+              <Image
+                src={cover.url}
+                alt=""
+                fill
+                unoptimized
+                sizes="(min-width: 640px) 24rem, 100vw"
+                className="object-cover"
+              />
+            ) : (
+              <span className="flex size-full items-center justify-center text-muted-foreground">
+                <HugeiconsIcon icon={ImageNotFound01Icon} />
+              </span>
+            )}
+            {goal.images.length > 1 ? (
+              <span className="absolute right-3 bottom-3 rounded-full bg-background/80 px-2 py-0.5 text-xs font-medium backdrop-blur">
+                {t("imageCount", { count: goal.images.length })}
+              </span>
+            ) : null}
+          </button>
+        ) : null}
         <CardHeader>
           <CardTitle className="truncate">{goal.title}</CardTitle>
           <CardDescription className="line-clamp-2">
@@ -247,6 +283,13 @@ export function GoalCard({ goal }: { goal: SavingGoal }) {
         onOpenChange={handleSheetChange}
         goal={goal}
       />
+      {cover ? (
+        <GoalGallery
+          open={sheet === "gallery"}
+          onOpenChange={handleSheetChange}
+          goal={goal}
+        />
+      ) : null}
     </>
   )
 }

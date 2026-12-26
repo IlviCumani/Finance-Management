@@ -18,5 +18,12 @@
   "deleteDescription": "{amount} e vendosura mënjanë për “{title}” bëhen sërish të disponueshme. Bilanci i llogarisë nuk ndryshon.",
   "deleteCompletedDescription": "“{title}” hiqet nga objektivat. Blerja e tij mbetet te transaksionet.",
   "cancel": "Anulo",
-  "deleteSuccess": "Objektivi i kursimit u fshi"
+  "deleteSuccess": "Objektivi i kursimit u fshi",
+  "openGallery": "Shiko imazhet e {title}",
+  "galleryTitle": "Imazhet e {title}",
+  "imageCount": "{count, plural, one {# imazh} other {# imazhe}}",
+  "imageAlt": "{title}, imazhi {index} nga {count}",
+  "imageUnavailable": "Imazhi nuk është i disponueshëm",
+  "previousImage": "Imazhi i mëparshëm",
+  "nextImage": "Imazhi tjetër"
 }

@@ -189,7 +189,8 @@ describe("updateAccount", () => {
 describe("deleteAccount", () => {
   beforeEach(() => {
     deleteResult = { data: null, error: null }
-    selectResult = { data: null, error: null }
+    // The account's saving goals, read before deleting; none here.
+    selectResult = { data: [], error: null }
   })
 
   it("successfully deletes an account", async () => {
