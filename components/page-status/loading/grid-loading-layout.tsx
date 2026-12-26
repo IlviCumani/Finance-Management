@@ -143,6 +143,28 @@ export function BudgetCategoryCardSkeleton() {
   )
 }
 
+export function SavingGoalCardSkeleton() {
+  return (
+    <Card className="h-full">
+      <CardHeader>
+        <Skeleton className="h-6 w-36" />
+        <Skeleton className="h-4 w-48 max-w-full" />
+        <CardAction>
+          <Skeleton className="size-8 rounded-md" />
+        </CardAction>
+      </CardHeader>
+      <CardContent className="mt-auto space-y-4">
+        <div className="flex items-baseline justify-between">
+          <Skeleton className="h-8 w-40" />
+          <Skeleton className="h-4 w-10" />
+        </div>
+        <Skeleton className="h-2 w-full" />
+        <Skeleton className="h-4 w-56 max-w-full" />
+      </CardContent>
+    </Card>
+  )
+}
+
 export function AddGridCardSkeleton() {
   return (
     <Card className="min-h-56">

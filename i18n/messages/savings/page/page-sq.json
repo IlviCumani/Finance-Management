@@ -1,0 +1,10 @@
+{
+  "title": "Kursimet",
+  "description": "Vendos para mënjanë për gjërat që dëshiron të blesh",
+  "addGoal": "Objektiv i ri",
+  "addGoalCard": "Shto objektiv kursimi",
+  "fetchError": "Objektivat e kursimit nuk u ngarkuan",
+  "emptyTitle": "Ende nuk ke objektiva kursimi",
+  "emptyDescription": "Krijo një objektiv për diçka që dëshiron të blesh dhe vendos para mënjanë për të. Paratë mbeten në llogarinë tënde derisa ta blesh.",
+  "completedTitle": "Të blera"
+}

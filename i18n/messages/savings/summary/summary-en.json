@@ -1,0 +1,6 @@
+{
+  "title": "Total saved",
+  "ofTarget": "of {amount} across {count, plural, one {# active goal} other {# active goals}}",
+  "stillNeeded": "Still needed: {amount}",
+  "purchased": "{count, plural, one {# goal purchased} other {# goals purchased}}"
+}

@@ -1,0 +1,12 @@
+{
+  "reserveTitle": "Shto para te {title}",
+  "releaseTitle": "Tërhiq nga {title}",
+  "reserveDescription": "Paratë mbeten në {account}, por nuk llogariten më si në dispozicion për t'u shpenzuar.",
+  "releaseDescription": "Paratë bëhen sërish në dispozicion për t'u shpenzuar.",
+  "amount": "Shuma",
+  "maxReserve": "Mund të shtosh deri në {amount}.",
+  "maxRelease": "Mund të tërheqësh deri në {amount}.",
+  "note": "Shënim (opsional)",
+  "reserveSuccess": "Paratë u vendosën mënjanë",
+  "releaseSuccess": "Paratë u tërhoqën"
+}

@@ -1,0 +1,8 @@
+{
+  "title": "Historiku i {title}",
+  "description": "Çdo herë që ke shtuar ose tërhequr para",
+  "reserve": "Shtuar",
+  "release": "Tërhequr",
+  "emptyTitle": "Ende nuk ke vendosur para mënjanë",
+  "emptyDescription": "Përdor “Shto para” për të nisur kursimin për këtë objektiv."
+}

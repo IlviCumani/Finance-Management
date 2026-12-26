@@ -1,0 +1,8 @@
+{
+  "title": "History of {title}",
+  "description": "Every time you added or withdrew money",
+  "reserve": "Added",
+  "release": "Withdrawn",
+  "emptyTitle": "No money set aside yet",
+  "emptyDescription": "Use “Add money” to start saving for this goal."
+}

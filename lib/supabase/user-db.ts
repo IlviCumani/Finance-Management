@@ -10,12 +10,15 @@ export type UserTable =
   | "transaction_categories"
   | "recurring_transactions"
   | "budget_categories"
+  | "saving_goals"
+  | "saving_goal_allocations"
+  | "saving_goal_images"
 
 type Values = Record<string, unknown>
 
 /**
  * The signed-in user's view of the database. Every read, update and delete is
- * filtered by `user_id` and every insert sets it, on top of RLS, so callers
+ * filtered by `user_id` and every inserted row gets it, on top of RLS, so callers
  * cannot forget the owner check. Redirects to the login page without a session.
  *
  * Memoized for one render pass, so a page that runs several queries
@@ -35,8 +38,14 @@ export const getUserDb = cache(async () => {
     userId,
     select: (table: UserTable, columns = "*") =>
       supabase.from(table).select(columns).eq("user_id", userId),
-    insert: (table: UserTable, values: Values) =>
-      supabase.from(table).insert({ ...values, user_id: userId }),
+    insert: (table: UserTable, values: Values | Array<Values>) =>
+      supabase
+        .from(table)
+        .insert(
+          Array.isArray(values)
+            ? values.map((row) => ({ ...row, user_id: userId }))
+            : { ...values, user_id: userId }
+        ),
     update: (table: UserTable, id: string, values: Values) =>
       supabase.from(table).update(values).eq("id", id).eq("user_id", userId),
     remove: (table: UserTable, id: string) =>

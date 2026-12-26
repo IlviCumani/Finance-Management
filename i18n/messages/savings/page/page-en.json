@@ -1,0 +1,10 @@
+{
+  "title": "Savings",
+  "description": "Set money aside for the things you want to buy",
+  "addGoal": "New goal",
+  "addGoalCard": "Add saving goal",
+  "fetchError": "Couldn't load your saving goals",
+  "emptyTitle": "No saving goals yet",
+  "emptyDescription": "Create a goal for something you want to buy and set money aside for it. The money stays in your account until you buy it.",
+  "completedTitle": "Purchased"
+}
