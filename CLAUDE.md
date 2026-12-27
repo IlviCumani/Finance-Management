@@ -54,22 +54,17 @@ Use npm.
 
 ```bash
 npm run dev
+npm run quality                        # lint, typecheck, format check, tests
 npm run typecheck
 npm run format:check                   # npm run format to fix
 npm run test:ci                        # `npm test` starts watch mode
 npx vitest run __tests__/budgets       # one folder or file
-npx eslint app components hooks i18n lib types __tests__
 npm run build
 ```
 
-Before calling a code change done, run lint, typecheck, format check and tests. CI also runs the build.
+Before calling a code change done, run `npm run quality`. CI also runs the build.
 
-Baseline on 2026-12-26, so you can tell old failures from new ones:
-
-- `npm run lint` fails with 51 errors, all in `.agents/`. The scoped command above has 0 errors, only warnings.
-- Because of this, `npm run quality` stops at lint. Run the checks separately.
-
-Remove entries from this list once they are fixed.
+Baseline on 2026-12-27: `npm run quality` passes. Lint reports warnings only, no errors. ESLint ignores `.agents/`.
 
 ## Git
 

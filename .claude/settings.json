@@ -9,7 +9,9 @@
       "Bash(sed -i '' 's/requireUser: async \\(\\) => \\({ id: USER, email: \"test@example.com\" }\\),/requireUser: async \\(\\) => \\({ id: \"user-123\", email: \"test@example.com\" }\\),/' __tests__/savings/saving-goal-images.test.ts)",
       "Bash(npx vitest *)",
       "Bash(npx prettier *)",
-      "Bash(npx eslint *)"
+      "Bash(npx eslint *)",
+      "Bash(node -e 'let s=\"\";process.stdin.on\\(\"data\",d=>s+=d\\).on\\(\"end\",\\(\\)=>{const r=JSON.parse\\(s\\);const m={};for\\(const f of r\\)if\\(f.errorCount\\){const k=f.filePath.replace\\(process.cwd\\(\\)+\"/\",\"\"\\);m[k]=f.errorCount}console.log\\(m\\)}\\)')",
+      "Bash(grep -v \"^$\")"
     ]
   }
 }
