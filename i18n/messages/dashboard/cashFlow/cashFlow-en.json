@@ -1,0 +1,12 @@
+{
+  "title": "Cash Flow",
+  "description": "{period, select, month {Income and spending added up day by day this month} quarter {Income and spending per week over the last 3 months} other {Income and spending per month over the last 12 months}}",
+  "income": "Income",
+  "spending": "Spending",
+  "average": "{period, select, month {Average spending per day} quarter {Average spending per week} other {Average spending per month}}",
+  "peak": "Highest spending",
+  "peakValue": "{period, select, month {{amount} on {label}} quarter {{amount} in the week of {label}} other {{amount} in {label}}}",
+  "emptyTitle": "No income or spending yet",
+  "emptyDescription": "Transactions in this period will appear here.",
+  "goToTransactions": "Go to transactions"
+}

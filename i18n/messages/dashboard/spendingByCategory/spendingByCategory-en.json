@@ -1,0 +1,9 @@
+{
+  "title": "Where Your Money Goes",
+  "description": "{period, select, month {Spending by category this month} quarter {Spending by category over the last 3 months} other {Spending by category over the last 12 months}}",
+  "other": "Other",
+  "total": "Total spending",
+  "share": "{value}%",
+  "emptyTitle": "No spending recorded",
+  "emptyDescription": "Expenses and subscriptions in this period will be grouped by category here."
+}

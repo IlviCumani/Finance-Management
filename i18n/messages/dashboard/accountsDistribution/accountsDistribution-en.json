@@ -1,0 +1,10 @@
+{
+  "title": "Accounts",
+  "description": "Where your money is held right now",
+  "archived": "Archived",
+  "share": "{value}%",
+  "tooltip": "{label}: {value}%",
+  "emptyTitle": "No accounts yet",
+  "emptyDescription": "Add an account to see how your money is spread.",
+  "goToAccounts": "Go to accounts"
+}

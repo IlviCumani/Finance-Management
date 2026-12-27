@@ -2,39 +2,7 @@ import { describe, it, expect } from "vitest"
 import type { BudgetCategory } from "@/types/budget/budget-types"
 import type { TransactionCategory } from "@/types/transaction-category/transaction-category-types"
 import { TransactionCategoryTypeEnum } from "@/types/transaction-category/transaction-category-types"
-
-function getUtilizationState(amount: number, limit: number) {
-  const utilization = limit > 0 ? (amount / limit) * 100 : 0
-
-  return {
-    utilization,
-    remaining: limit - amount,
-    isWarning: utilization >= 80 && utilization < 100,
-    isFilled: utilization === 100,
-    isOverLimit: utilization > 100,
-  }
-}
-
-function getTotalBudgetState(
-  totalBudget: number,
-  budgetCategories: Array<BudgetCategory>
-) {
-  const totalSpent = budgetCategories.reduce(
-    (acc, category) => acc + category.amount,
-    0
-  )
-  const totalRemaining = totalBudget - totalSpent
-  const utilization = totalBudget > 0 ? (totalSpent / totalBudget) * 100 : 0
-
-  return {
-    totalSpent,
-    totalRemaining,
-    utilization,
-    isWarning: utilization >= 80 && utilization < 100,
-    isFilled: utilization === 100,
-    isOverLimit: utilization > 100,
-  }
-}
+import { budgetUtilization } from "@/lib/budget/utilization"
 
 function getUnassignedExpenseCategories(
   transactionCategories: Array<TransactionCategory>,
@@ -79,92 +47,61 @@ function buildTransactionCategory(
   }
 }
 
-describe("category utilization thresholds", () => {
-  it("returns 0% utilization when limit is zero", () => {
-    const state = getUtilizationState(100, 0)
-    expect(state.utilization).toBe(0)
-    expect(state.isWarning).toBe(false)
-    expect(state.isOverLimit).toBe(false)
+describe("budgetUtilization thresholds", () => {
+  it("returns 0% and ok when the limit is zero", () => {
+    expect(budgetUtilization(100, 0)).toEqual({
+      percent: 0,
+      remaining: -100,
+      status: "ok",
+    })
   })
 
-  it("shows no warning below 80% utilization", () => {
-    const state = getUtilizationState(399, 500)
-    expect(state.utilization).toBeCloseTo(79.8)
-    expect(state.isWarning).toBe(false)
-    expect(state.isFilled).toBe(false)
-    expect(state.isOverLimit).toBe(false)
-    expect(state.remaining).toBe(101)
+  it("is ok just below 80%", () => {
+    const state = budgetUtilization(399.5, 500)
+    expect(state.percent).toBeCloseTo(79.9)
+    expect(state.status).toBe("ok")
+    expect(state.remaining).toBeCloseTo(100.5)
   })
 
-  it("shows near-limit warning between 80% and 99%", () => {
-    const atEighty = getUtilizationState(400, 500)
-    expect(atEighty.isWarning).toBe(true)
-    expect(atEighty.isFilled).toBe(false)
-    expect(atEighty.isOverLimit).toBe(false)
-
-    const atNinetyNine = getUtilizationState(495, 500)
-    expect(atNinetyNine.isWarning).toBe(true)
-    expect(atNinetyNine.isFilled).toBe(false)
+  it("is near the limit from exactly 80% up to below 100%", () => {
+    expect(budgetUtilization(400, 500).status).toBe("near")
+    expect(budgetUtilization(499.5, 500).status).toBe("near")
   })
 
-  it("shows filled state at exactly 100% without warning", () => {
-    const state = getUtilizationState(500, 500)
-    expect(state.utilization).toBe(100)
-    expect(state.isWarning).toBe(false)
-    expect(state.isFilled).toBe(true)
-    expect(state.isOverLimit).toBe(false)
-    expect(state.remaining).toBe(0)
+  it("is full at exactly 100%", () => {
+    expect(budgetUtilization(500, 500)).toEqual({
+      percent: 100,
+      remaining: 0,
+      status: "full",
+    })
   })
 
-  it("shows over-limit state above 100%", () => {
-    const state = getUtilizationState(550, 500)
-    expect(state.isOverLimit).toBe(true)
-    expect(state.isWarning).toBe(false)
-    expect(state.isFilled).toBe(false)
-    expect(state.remaining).toBe(-50)
+  it("is over the limit just above 100%", () => {
+    const state = budgetUtilization(500.5, 500)
+    expect(state.status).toBe("over")
+    expect(state.remaining).toBeCloseTo(-0.5)
   })
 })
 
 describe("total budget aggregation", () => {
-  it("sums spend across all budget categories", () => {
-    const state = getTotalBudgetState(2000, [
-      buildCategory({ amount: 300 }),
-      buildCategory({
-        id: "budget-2",
-        name: "Transport",
-        amount: 150,
-        budgetLimit: 400,
-        transactionCategoryIds: ["cat-transport"],
-      }),
-    ])
+  const categories = (amounts: Array<number>) =>
+    amounts.map((amount, index) =>
+      buildCategory({ id: `budget-${index}`, amount })
+    )
+  const totalSpent = (list: Array<BudgetCategory>) =>
+    list.reduce((sum, category) => sum + category.amount, 0)
 
-    expect(state.totalSpent).toBe(450)
-    expect(state.totalRemaining).toBe(1550)
-    expect(state.utilization).toBeCloseTo(22.5)
-    expect(state.isWarning).toBe(false)
+  it("compares the summed category spend with the total budget", () => {
+    const state = budgetUtilization(totalSpent(categories([300, 150])), 2000)
+    expect(state.percent).toBeCloseTo(22.5)
+    expect(state.remaining).toBe(1550)
+    expect(state.status).toBe("ok")
   })
 
-  it("detects total over-limit when aggregate spend exceeds the cap", () => {
-    const state = getTotalBudgetState(1000, [
-      buildCategory({ amount: 600 }),
-      buildCategory({
-        id: "budget-2",
-        name: "Transport",
-        amount: 500,
-        budgetLimit: 400,
-        transactionCategoryIds: ["cat-transport"],
-      }),
-    ])
-
-    expect(state.totalSpent).toBe(1100)
-    expect(state.isOverLimit).toBe(true)
-    expect(state.totalRemaining).toBe(-100)
-  })
-
-  it("returns 0% utilization when total budget is unset", () => {
-    const state = getTotalBudgetState(0, [buildCategory({ amount: 200 })])
-    expect(state.utilization).toBe(0)
-    expect(state.isOverLimit).toBe(false)
+  it("is over the limit when the aggregate exceeds the cap", () => {
+    const state = budgetUtilization(totalSpent(categories([600, 500])), 1000)
+    expect(state.status).toBe("over")
+    expect(state.remaining).toBe(-100)
   })
 })
 

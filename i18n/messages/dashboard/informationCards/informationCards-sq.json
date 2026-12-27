@@ -1,13 +1,16 @@
 {
   "totalBalance": "Bilanci Total",
-  "totalBalanceDescription": "Bilanci total në sistem",
-  "monthlyIncome": "Të Ardhurat Mujore",
-  "monthlyIncomeDescription": "Paratë e fituara këtë muaj",
-  "monthlyExpenses": "Shpenzimet Mujore",
-  "monthlyExpensesDescription": "Paratë e shpenzuara këtë muaj",
-  "accountsDistribution": "Shpërndarja e Llogarive",
-  "accountsDistributionDescription": "Paratë e shpërndara në çdo llogari",
-  "trendFromLastMonth": "{value}% nga muaji i kaluar",
-  "tooltipPercentage": "{value}%",
-  "tooltipLabelPercentage": "{label}: {value}%"
+  "totalBalanceDescription": "Në të gjitha llogaritë tuaja",
+  "income": "Të Ardhurat",
+  "incomeDescription": "{period, select, month {Të marra këtë muaj} quarter {Të marra në 3 muajt e fundit} other {Të marra në 12 muajt e fundit}}",
+  "spending": "Shpenzimet",
+  "spendingDescription": "{period, select, month {Shpenzime dhe abonime këtë muaj} quarter {Shpenzime dhe abonime në 3 muajt e fundit} other {Shpenzime dhe abonime në 12 muajt e fundit}}",
+  "net": "Kursimi Neto",
+  "netDescription": "Të ardhurat minus shpenzimet",
+  "sinceStart": "{value}% që nga {date}",
+  "vsPrevious": "{value}% krahasuar me {period, select, month {të njëjtat ditë të muajit të kaluar} quarter {të njëjtat ditë 3 muaj më parë} other {të njëjtat ditë një vit më parë}}",
+  "savedShare": "{value}% e të ardhurave u kursye",
+  "overspentShare": "U shpenzua {value}% më shumë se sa u fitua",
+  "noIncome": "Asnjë e ardhur në këtë periudhë",
+  "noComparison": "Ende nuk ka me çfarë të krahasohet"
 }

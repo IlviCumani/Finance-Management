@@ -2,8 +2,9 @@
  * An in-memory stand-in for the Supabase query builder, for tests that need
  * to check what was written (balances, owners) rather than which methods were
  * called. Supports the subset the app uses: select (with a column list),
- * insert, update, delete, eq, in, gte, lte, order, single, maybeSingle and
- * overrideTypes. `select()` after a write returns the written rows.
+ * insert, update, delete, eq, in, gte, lte, order (repeatable, applied in
+ * call order), range, single, maybeSingle and overrideTypes. Like PostgREST
+ * with its default "Max rows", a read returns at most 1000 rows. `select()` after a write returns the written rows.
  *
  * `storage` keeps object paths per bucket and supports upload, remove and
  * createSignedUrls. It does not apply storage policies.
@@ -12,6 +13,9 @@
 type Row = Record<string, unknown>
 type Operation = "select" | "insert" | "update" | "delete"
 type Response = { data: unknown; error: { message: string } | null }
+
+/** PostgREST's default cap on the rows one request returns. */
+export const FAKE_MAX_ROWS = 1000
 
 export type FakeSupabase = ReturnType<typeof createFakeSupabase>
 
@@ -53,7 +57,8 @@ export function createFakeSupabase(
     let returning = false
     let values: Row | Array<Row> = {}
     let cardinality: "many" | "single" | "maybeSingle" = "many"
-    let ordering: { column: string; ascending: boolean } | null = null
+    const orderings: Array<{ column: string; ascending: boolean }> = []
+    let window: { from: number; to: number } | null = null
     const filters: Array<(row: Row) => boolean> = []
 
     function execute(): Response {
@@ -84,8 +89,11 @@ export function createFakeSupabase(
         return { data: null, error: null }
       }
 
-      const sorted = ordering ? sortRows(matches, ordering) : matches
-      const projected = sorted.map((row) => project(row, columns))
+      const sorted = sortRows(matches, orderings)
+      const paged = (
+        window ? sorted.slice(window.from, window.to + 1) : sorted
+      ).slice(0, FAKE_MAX_ROWS)
+      const projected = paged.map((row) => project(row, columns))
 
       if (cardinality === "many") {
         return { data: projected, error: null }
@@ -147,7 +155,12 @@ export function createFakeSupabase(
         return builder
       },
       order(column: string, { ascending = true } = {}) {
-        ordering = { column, ascending }
+        orderings.push({ column, ascending })
+        return builder
+      },
+      /** Rows `from` to `to`, both inclusive and zero-based, as PostgREST. */
+      range(from: number, to: number) {
+        window = { from, to }
         return builder
       },
       single() {
@@ -245,10 +258,14 @@ function project(row: Row, columns: Array<string> | null): Row {
 
 function sortRows(
   rows: Array<Row>,
-  { column, ascending }: { column: string; ascending: boolean }
+  orderings: Array<{ column: string; ascending: boolean }>
 ): Array<Row> {
+  if (orderings.length === 0) return rows
   return [...rows].sort((a, b) => {
-    const order = String(a[column]).localeCompare(String(b[column]))
-    return ascending ? order : -order
+    for (const { column, ascending } of orderings) {
+      const order = String(a[column]).localeCompare(String(b[column]))
+      if (order !== 0) return ascending ? order : -order
+    }
+    return 0
   })
 }

@@ -9,32 +9,49 @@ import { getAccountsByIds } from "./account"
 import { getTransactionCategoriesByIds } from "./transaction-category"
 
 /**
+ * PostgREST returns at most this many rows per request (the project's
+ * "Max rows" setting, 1000 by default) and silently drops the rest, so longer
+ * lists are read in pages of this size. Must not exceed that setting.
+ */
+export const TRANSACTIONS_PAGE_SIZE = 1000
+
+/**
  * The user's transactions, newest first, with their accounts and category
- * joined. `from` and `to` bound `transaction_date`, both inclusive.
+ * joined. `from` and `to` bound `transaction_date`, both inclusive. Reads every
+ * matching row, however many pages that takes.
  */
 export async function listTransactions({
   from,
   to,
 }: { from?: Date; to?: Date } = {}): Promise<QueryResult<Array<Transaction>>> {
   const db = await getUserDb()
+  const rows: Array<Transaction_Response> = []
 
-  let query = db.select("transactions")
-  if (from) {
-    query = query.gte("transaction_date", from.toISOString())
+  for (let offset = 0; ; offset += TRANSACTIONS_PAGE_SIZE) {
+    let query = db.select("transactions")
+    if (from) {
+      query = query.gte("transaction_date", from.toISOString())
+    }
+    if (to) {
+      query = query.lte("transaction_date", to.toISOString())
+    }
+
+    // `id` breaks ties so a row can't move between pages.
+    const { data, error } = await query
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
+      .range(offset, offset + TRANSACTIONS_PAGE_SIZE - 1)
+      .overrideTypes<Array<Transaction_Response>, { merge: false }>()
+
+    if (error) {
+      return { error: error.message }
+    }
+
+    rows.push(...data)
+    if (data.length < TRANSACTIONS_PAGE_SIZE) break
   }
-  if (to) {
-    query = query.lte("transaction_date", to.toISOString())
-  }
 
-  const { data, error } = await query
-    .order("created_at", { ascending: false })
-    .overrideTypes<Array<Transaction_Response>, { merge: false }>()
-
-  if (error) {
-    return { error: error.message }
-  }
-
-  return hydrateTransactions(data)
+  return hydrateTransactions(rows)
 }
 
 async function hydrateTransactions(

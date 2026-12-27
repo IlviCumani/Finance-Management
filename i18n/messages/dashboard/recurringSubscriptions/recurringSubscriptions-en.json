@@ -1,9 +1,8 @@
 {
   "title": "Recurring Subscriptions",
-  "description": "Recurring subscriptions cost this month",
-  "emptyTitle": "No recurring subscriptions",
-  "emptyDescription": "No recurring subscriptions have been paid this month.",
+  "description": "Subscription charges recorded this month",
+  "emptyTitle": "No subscription charges",
+  "emptyDescription": "No recurring subscription has been charged this month.",
   "goToRecurring": "Go to recurring subscriptions",
-  "perMonth": "/mo",
-  "totalMonthly": "Total: Monthly"
+  "totalMonthly": "Total this month"
 }

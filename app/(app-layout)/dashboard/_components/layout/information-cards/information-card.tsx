@@ -1,5 +1,8 @@
 "use client"
 
+import { ArrowDown, ArrowUp, MinusSignIcon } from "@hugeicons/core-free-icons"
+import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react"
+
 import {
   Stat,
   StatDescription,
@@ -9,104 +12,52 @@ import {
   StatTrend,
   StatValue,
 } from "@/components/ui/stat"
-import { formatNumberForUI } from "@/lib/format/number-format"
 
-import { CalendarIcon, ArrowUp, ArrowDown } from "@hugeicons/core-free-icons"
-import { HugeiconsIcon, IconSvgElement } from "@hugeicons/react"
-import { cn } from "@/lib/utils"
-import { Progress, MultiProgress } from "@/components/ui/progress"
-import { useTranslations } from "next-intl"
+export type Trend = {
+  direction: "up" | "down" | "flat"
+  /** Whether the change is good news: a rise in spending is not. */
+  tone: "good" | "bad" | "neutral"
+  label: string
+}
 
 type InformationCardProps = {
   title: string
-  value: string | number[] | { value: number; label?: string }[]
-  type?: "number" | "progress" | "multiProgress"
-  change?: number
+  value: string
+  trend: Trend
   description: string
   icon: IconSvgElement
 }
 
+const TONE = {
+  good: { indicator: "success", trend: "up" },
+  bad: { indicator: "error", trend: "down" },
+  neutral: { indicator: "info", trend: "neutral" },
+} as const
+
+const ARROW = { up: ArrowUp, down: ArrowDown, flat: MinusSignIcon } as const
+
 export function InformationCard({
   title,
   value,
-  change,
-  type = "number",
+  trend,
   description,
   icon,
 }: InformationCardProps) {
-  const t = useTranslations("dashboard.informationCards")
-  const isChange = change !== undefined && change !== null
-  const isPositive = isChange && change > 0
-  const isNegative = isChange && change < 0
-
-  const renderValues = (type: "number" | "progress" | "multiProgress") => {
-    switch (type) {
-      case "number":
-        if (Array.isArray(value)) {
-          return <StatValue>--</StatValue>
-        }
-        return <StatValue>{value}</StatValue>
-      case "progress":
-        return (
-          <Progress value={Number(value)} className="col-span-2 h-2 w-full" />
-        )
-      case "multiProgress":
-        if (Array.isArray(value)) {
-          return (
-            <div className="col-span-2">
-              <MultiProgress
-                value={value as { value: number; label?: string }[]}
-                className="col-span-2 h-2 w-full"
-                renderTooltip={(segment) => {
-                  if (!segment.label) {
-                    return t("tooltipPercentage", { value: segment.value })
-                  }
-                  return t("tooltipLabelPercentage", {
-                    label: segment.label,
-                    value: segment.value,
-                  })
-                }}
-              />
-            </div>
-          )
-        }
-        return (
-          <Progress value={Number(value)} className="col-span-2 h-2 w-full" />
-        )
-    }
-  }
+  const tone = TONE[trend.tone]
 
   return (
     <Stat>
       <StatLabel className="mb-2">{title}</StatLabel>
-      {renderValues(type)}
-      <StatIndicator
-        variant="icon"
-        color={
-          isPositive
-            ? "success"
-            : isNegative
-              ? "error"
-              : isChange
-                ? "default"
-                : "info"
-        }
-      >
+      <StatValue className="tabular-nums">{value}</StatValue>
+      <StatIndicator variant="icon" color={tone.indicator}>
         <HugeiconsIcon icon={icon} className="size-4" />
       </StatIndicator>
       <StatSeparator />
-
-      <StatTrend
-        trend={isPositive ? "up" : isNegative ? "down" : "neutral"}
-        hidden={!isChange}
-      >
-        <HugeiconsIcon
-          icon={isPositive ? ArrowUp : isNegative ? ArrowDown : CalendarIcon}
-          className={cn("size-4", !isPositive && !isNegative && "hidden")}
-        />
-        {t("trendFromLastMonth", {
-          value: formatNumberForUI(change ?? 0),
-        })}
+      <StatTrend trend={tone.trend}>
+        {trend.tone === "neutral" ? null : (
+          <HugeiconsIcon icon={ARROW[trend.direction]} className="size-4" />
+        )}
+        {trend.label}
       </StatTrend>
       <StatDescription>{description}</StatDescription>
     </Stat>

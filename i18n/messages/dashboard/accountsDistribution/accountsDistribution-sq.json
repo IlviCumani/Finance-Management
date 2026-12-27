@@ -1,0 +1,10 @@
+{
+  "title": "Llogaritë",
+  "description": "Ku mbahen paratë tuaja tani",
+  "archived": "E arkivuar",
+  "share": "{value}%",
+  "tooltip": "{label}: {value}%",
+  "emptyTitle": "Ende asnjë llogari",
+  "emptyDescription": "Shtoni një llogari për të parë si shpërndahen paratë tuaja.",
+  "goToAccounts": "Shko te llogaritë"
+}

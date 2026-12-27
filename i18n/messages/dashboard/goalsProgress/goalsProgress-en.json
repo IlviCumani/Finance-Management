@@ -1,0 +1,10 @@
+{
+  "title": "Saving Goals",
+  "description": "Active goals closest to their target",
+  "percent": "{value}%",
+  "activeCount": "{count, plural, one {# active goal} other {# active goals}}",
+  "viewAll": "View all goals",
+  "emptyTitle": "No active goals",
+  "emptyDescription": "Create a saving goal to see how close you are.",
+  "goToSavings": "Go to savings"
+}

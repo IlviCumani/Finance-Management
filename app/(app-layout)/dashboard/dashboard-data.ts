@@ -1,233 +1,126 @@
-import { getTranslations } from "next-intl/server"
-import { listTransactions } from "@/lib/supabase/queries/transaction"
+import { endOfMonth, startOfMonth, subMonths } from "date-fns"
+import { enUS, sq } from "date-fns/locale"
+import { getLocale, getTranslations } from "next-intl/server"
+
+import { progressPercent } from "@/lib/saving-goal/progress"
 import { listAccounts } from "@/lib/supabase/queries/account"
+import { listBudgetCategories } from "@/lib/supabase/queries/budget"
+import { listSavingGoals } from "@/lib/supabase/queries/saving-goal"
+import { listTransactions } from "@/lib/supabase/queries/transaction"
+import { getTotalBudget } from "@/lib/supabase/queries/user-profile"
+import type { QueryResult } from "@/lib/supabase/result"
+import type { Account } from "@/types/account/account-types"
+import type { BudgetCategory } from "@/types/budget/budget-types"
 import {
-  balanceChanges,
-  reverseBalanceChanges,
-} from "@/lib/transaction/balance"
-import { startOfMonth, endOfMonth, subMonths } from "date-fns"
-import { Transaction } from "@/types/transaction/transaction-types"
-import { Account } from "@/types/account/account-types"
-import { formatDateForUI } from "@/lib/format/date-format"
-import {
-  isIncome,
-  isExpense,
-  sumBy,
-  toMonthKey,
-  filterByMonth,
-  getPercentageDifference,
-} from "./utils"
+  SavingGoalStatus,
+  type SavingGoal,
+} from "@/types/saving-goal/saving-goal-types"
+import { TransactionCategoryTypeEnum } from "@/types/transaction-category/transaction-category-types"
 
-const TREND_MONTHS_BACK = 5
+import { PERIOD_KEYS, PERIOD_MONTHS, type PeriodKey } from "./period"
+import { buildPeriodSummary, type PeriodSummary } from "./period-summary"
 
-export async function getDashboardData() {
-  const now = new Date()
-  const thisMonthKey = toMonthKey(now)
-  const lastMonthKey = toMonthKey(subMonths(now, 1))
+export type DashboardData = {
+  periods: Record<PeriodKey, PeriodSummary>
+  /** Budgets always cover the current month, as on the budgets page. */
+  budgets: { totalBudget: number; categories: Array<BudgetCategory> }
+  /** Active goals, closest to their target first. */
+  goals: Array<SavingGoal>
+  /** `subscription` transactions recorded this month. */
+  subscriptions: {
+    items: Array<{ id: string; name: string; amount: number }>
+    total: number
+  }
+  accounts: Array<Account>
+}
 
-  const [
-    { data: accounts, error: accountsError },
-    { data: allTransactions, error: transactionsError },
-  ] = await Promise.all([
-    listAccounts({ includeArchived: true }),
-    listTransactions({
-      from: startOfMonth(subMonths(now, TREND_MONTHS_BACK)),
-      to: endOfMonth(now),
-    }),
+/** The longest period, plus the same span before it to compare with. */
+const MONTHS_LOADED = PERIOD_MONTHS.year * 2
+
+/**
+ * Loads everything the dashboard shows and computes the figures of every
+ * period, so switching periods needs no further request.
+ */
+export async function getDashboardData(
+  now: Date
+): Promise<QueryResult<DashboardData>> {
+  const [accounts, transactions, budgetCategories, totalBudget, goals] =
+    await Promise.all([
+      listAccounts({ includeArchived: true }),
+      // No upper bound: the balance history must undo future-dated rows too.
+      listTransactions({
+        from: startOfMonth(subMonths(now, MONTHS_LOADED - 1)),
+      }),
+      listBudgetCategories(),
+      getTotalBudget(),
+      listSavingGoals(),
+    ])
+
+  const error =
+    accounts.error ??
+    transactions.error ??
+    budgetCategories.error ??
+    totalBudget.error ??
+    goals.error
+  if (error !== undefined) {
+    return { error }
+  }
+
+  const [locale, t] = await Promise.all([
+    getLocale(),
+    getTranslations("dashboard.actions"),
   ])
 
-  if (accountsError || transactionsError) {
-    return {
-      accountsData: {},
-      transactionsData: {},
-      expenseBreakdown: {},
-      monthlyComparison: [],
-      thisMonthSubscriptions: { subscriptions: [], totalCost: 0 },
-      trendBalanceData: { data: [], error: accountsError ?? transactionsError },
-    }
-  }
+  const allAccounts = accounts.data ?? []
+  const allTransactions = transactions.data ?? []
 
-  const safeAccounts = accounts ?? []
-  const safeTransactions = allTransactions ?? []
+  const periods = Object.fromEntries(
+    PERIOD_KEYS.map((key) => [
+      key,
+      buildPeriodSummary({
+        key,
+        now,
+        accounts: allAccounts,
+        transactions: allTransactions,
+        locale: locale === "sq" ? sq : enUS,
+        unknownCategory: t("unknownCategory"),
+      }),
+    ])
+  ) as Record<PeriodKey, PeriodSummary>
 
-  const thisMonthTransactions = filterByMonth(safeTransactions, thisMonthKey)
-  const lastMonthTransactions = filterByMonth(safeTransactions, lastMonthKey)
-
-  return {
-    accountsData: buildAccountsData(safeAccounts, thisMonthTransactions),
-    transactionsData: buildTransactionsData(
-      thisMonthTransactions,
-      lastMonthTransactions
-    ),
-    expenseBreakdown: await buildExpenseBreakdown(thisMonthTransactions),
-    monthlyComparison: buildMonthlyComparison(now, safeTransactions),
-    thisMonthSubscriptions: buildSubscriptionsData(thisMonthTransactions),
-    trendBalanceData: buildTrendBalanceData(
-      now,
-      safeAccounts,
-      safeTransactions
-    ),
-  }
-}
-
-function buildAccountsData(
-  accounts: Array<Account>,
-  thisMonthTransactions: Array<Transaction>
-) {
-  const totalBalance = accounts.reduce(
-    (acc, account) => acc + (account.currentBalance ?? 0),
-    0
-  )
-
-  const accountsDistribution = accounts.map((account) => ({
-    value: account.currentBalance / (totalBalance || 1),
-    label: account.name,
-  }))
-
-  const thisMonthNet = thisMonthTransactions.reduce((acc, t) => {
-    if (isIncome(t)) return acc + t.amount
-    if (isExpense(t)) return acc - t.amount
-    return acc
-  }, 0)
-
-  const lastMonthTotalBalance = totalBalance - thisMonthNet
-  const totalBalanceChange = getPercentageDifference(
-    totalBalance,
-    lastMonthTotalBalance
-  )
-
-  return { totalBalance, accountsDistribution, totalBalanceChange }
-}
-
-function buildTransactionsData(
-  thisMonth: Array<Transaction>,
-  lastMonth: Array<Transaction>
-) {
-  const thisMonthIncome = sumBy(thisMonth, isIncome)
-  const lastMonthIncome = sumBy(lastMonth, isIncome)
-  const thisMonthExpenses = sumBy(thisMonth, isExpense)
-  const lastMonthExpenses = sumBy(lastMonth, isExpense)
-
-  return {
-    thisMonthIncome,
-    lastMonthIncome,
-    thisMonthExpenses,
-    lastMonthExpenses,
-    percentageDifferenceInIncome: getPercentageDifference(
-      thisMonthIncome,
-      lastMonthIncome
-    ),
-    percentageDifferenceInExpenses: getPercentageDifference(
-      thisMonthExpenses,
-      lastMonthExpenses
-    ),
-  }
-}
-
-async function buildExpenseBreakdown(
-  transactions: Array<Transaction>
-): Promise<Record<string, number>> {
-  const t = await getTranslations("dashboard.actions")
-
-  return transactions
-    .filter((transaction) => transaction.transactionType === "expense")
-    .reduce<Record<string, number>>((acc, transaction) => {
-      const category =
-        transaction.transactionCategory?.name ?? t("unknownCategory")
-      acc[category] = (acc[category] ?? 0) + transaction.amount
-      return acc
-    }, {})
-}
-
-function buildMonthlyComparison(
-  now: Date,
-  transactions: Array<Transaction>
-): Array<{ label: string; income: number; expenses: number }> {
-  const monthsAgoRange = [2, 1, 0] as const
-
-  return monthsAgoRange.map((monthsAgo) => {
-    const monthDate = subMonths(now, monthsAgo)
-    const monthKey = toMonthKey(monthDate)
-    const monthTransactions = filterByMonth(transactions, monthKey)
-
-    return {
-      label: formatDateForUI(monthDate, "MMMM"),
-      income: sumBy(monthTransactions, isIncome),
-      expenses: sumBy(monthTransactions, isExpense),
-    }
-  })
-}
-
-function buildSubscriptionsData(transactions: Array<Transaction>): {
-  subscriptions: Array<{ name: string; amount: number }>
-  totalCost: number
-} {
-  const subscriptions = transactions.filter(
-    (t) => t.transactionType === "subscription"
-  )
-
-  return {
-    subscriptions: subscriptions.map((t) => ({
-      name: t.name,
-      amount: t.amount,
-    })),
-    totalCost: subscriptions.reduce((acc, t) => acc + t.amount, 0),
-  }
-}
-
-function buildTrendBalanceData(
-  now: Date,
-  accounts: Array<Account>,
-  transactions: Array<Transaction>
-): {
-  data: Array<Record<string, string | number | undefined>>
-  error: string | null
-} {
-  if (!accounts.length) return { data: [], error: null }
-
-  const transactionsByMonth = new Map<string, Array<Transaction>>()
-  for (const t of transactions) {
-    const key = toMonthKey(new Date(t.transactionDate))
-    const bucket = transactionsByMonth.get(key) ?? []
-    bucket.push(t)
-    transactionsByMonth.set(key, bucket)
-  }
-
-  const balances = new Map<string, number>(
-    accounts.map((a) => [a.id, a.currentBalance])
-  )
-
-  const result: Array<Record<string, string | number | undefined>> = []
-
-  for (let i = 0; i <= TREND_MONTHS_BACK; i++) {
-    const monthDate = subMonths(now, i)
-    const monthKey = toMonthKey(monthDate)
-
-    const point: Record<string, string | number | undefined> = {
-      label: formatDateForUI(monthDate, "MMMM"),
-    }
-    for (const account of accounts) {
-      point[account.name] = balances.get(account.id) ?? 0
-    }
-    result.push(point)
-
-    // Walk back one month: undo each of its transactions on the balances.
-    for (const t of transactionsByMonth.get(monthKey) ?? []) {
-      if (!t.account) continue
-
-      const undo = reverseBalanceChanges(
-        balanceChanges({
-          transactionType: t.transactionType,
-          amount: t.amount,
-          accountId: t.account.id,
-          toAccountId: t.transferredToAccount?.id,
-        })
+  const monthStart = startOfMonth(now).getTime()
+  const monthEnd = endOfMonth(now).getTime()
+  const subscriptionItems = allTransactions
+    .filter((transaction) => {
+      const time = new Date(transaction.transactionDate).getTime()
+      return (
+        transaction.transactionType ===
+          TransactionCategoryTypeEnum.SUBSCRIPTION &&
+        time >= monthStart &&
+        time <= monthEnd
       )
-      for (const { accountId, delta } of undo) {
-        balances.set(accountId, (balances.get(accountId) ?? 0) + delta)
-      }
-    }
-  }
+    })
+    .map(({ id, name, amount }) => ({ id, name, amount }))
 
-  return { data: result.reverse(), error: null }
+  return {
+    data: {
+      periods,
+      budgets: {
+        totalBudget: totalBudget.data ?? 0,
+        categories: budgetCategories.data ?? [],
+      },
+      goals: (goals.data ?? [])
+        .filter((goal) => goal.status === SavingGoalStatus.ACTIVE)
+        .sort(
+          (a, b) =>
+            progressPercent(b.savedAmount, b.targetAmount) -
+            progressPercent(a.savedAmount, a.targetAmount)
+        ),
+      subscriptions: {
+        items: subscriptionItems,
+        total: subscriptionItems.reduce((acc, item) => acc + item.amount, 0),
+      },
+      accounts: allAccounts,
+    },
+  }
 }

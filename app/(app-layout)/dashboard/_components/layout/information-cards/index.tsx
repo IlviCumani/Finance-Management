@@ -1,68 +1,113 @@
 import {
-  BanknoteArrowUpIcon,
   BanknoteArrowDownIcon,
-  DistributeHorizontalLeftIcon,
+  BanknoteArrowUpIcon,
   BitcoinBagIcon,
+  PiggyBankIcon,
 } from "@hugeicons/core-free-icons"
-import { InformationCard } from "./information-card"
-import { formatCurrency, formatNumberForUI } from "@/lib/format/number-format"
 import { getTranslations } from "next-intl/server"
 
-type InformationCardsProps = {
-  accountsData: {
-    totalBalance?: number
-    totalBalanceChange?: number
-    accountsDistribution?: Array<{ value: number; label: string }>
+import { formatSignedCurrency } from "@/lib/format/number-format"
+
+import type { PeriodSummary } from "../../../period-summary"
+import { InformationCard, type Trend } from "./information-card"
+
+/** Percentages are shown without a sign; the arrow gives the direction. */
+function roundedPercent(value: number): number {
+  return Math.round(Math.abs(value) * 10) / 10
+}
+
+function changeTrend(
+  change: number | undefined,
+  label: (value: number) => string,
+  fallback: string,
+  upIsGood: boolean
+): Trend {
+  if (change === undefined) {
+    return { direction: "flat", tone: "neutral", label: fallback }
   }
-  transactionsData: {
-    thisMonthIncome?: number
-    percentageDifferenceInIncome?: number
-    thisMonthExpenses?: number
-    percentageDifferenceInExpenses?: number
-  }
+  const direction = change > 0 ? "up" : change < 0 ? "down" : "flat"
+  const tone =
+    direction === "flat"
+      ? "neutral"
+      : (direction === "up") === upIsGood
+        ? "good"
+        : "bad"
+  return { direction, tone, label: label(roundedPercent(change)) }
 }
 
 export async function InformationCards({
-  accountsData,
-  transactionsData,
-}: InformationCardsProps) {
+  summary,
+}: {
+  summary: PeriodSummary
+}) {
   const t = await getTranslations("dashboard.informationCards")
+  const period = summary.key
+  const noComparison = t("noComparison")
+  const vsPrevious = (value: number) => t("vsPrevious", { value, period })
 
-  const accountsDistribution =
-    accountsData.accountsDistribution?.map((account) => ({
-      value: formatNumberForUI(account.value * 100),
-      label: account.label,
-    })) ?? []
+  const savingsTrend: Trend =
+    summary.savingsRate === undefined
+      ? { direction: "flat", tone: "neutral", label: t("noIncome") }
+      : summary.net >= 0
+        ? {
+            direction: "up",
+            tone: "good",
+            label: t("savedShare", {
+              value: roundedPercent(summary.savingsRate),
+            }),
+          }
+        : {
+            direction: "down",
+            tone: "bad",
+            label: t("overspentShare", {
+              value: roundedPercent(summary.savingsRate),
+            }),
+          }
 
   return (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <InformationCard
         title={t("totalBalance")}
-        value={formatCurrency(accountsData.totalBalance ?? 0)}
-        change={accountsData.totalBalanceChange}
+        value={formatSignedCurrency(summary.balance)}
+        trend={changeTrend(
+          summary.balanceChange,
+          (value) => t("sinceStart", { value, date: summary.startLabel }),
+          noComparison,
+          true
+        )}
         description={t("totalBalanceDescription")}
         icon={BitcoinBagIcon}
       />
       <InformationCard
-        title={t("monthlyIncome")}
-        value={formatCurrency(transactionsData.thisMonthIncome ?? 0)}
-        change={transactionsData.percentageDifferenceInIncome}
-        description={t("monthlyIncomeDescription")}
+        title={t("income")}
+        value={formatSignedCurrency(summary.income)}
+        trend={changeTrend(
+          summary.incomeChange,
+          vsPrevious,
+          noComparison,
+          true
+        )}
+        description={t("incomeDescription", { period })}
         icon={BanknoteArrowUpIcon}
       />
       <InformationCard
-        title={t("monthlyExpenses")}
-        value={formatCurrency(transactionsData.thisMonthExpenses ?? 0)}
-        change={transactionsData.percentageDifferenceInExpenses}
-        description={t("monthlyExpensesDescription")}
+        title={t("spending")}
+        value={formatSignedCurrency(summary.spending)}
+        trend={changeTrend(
+          summary.spendingChange,
+          vsPrevious,
+          noComparison,
+          false
+        )}
+        description={t("spendingDescription", { period })}
         icon={BanknoteArrowDownIcon}
       />
       <InformationCard
-        title={t("accountsDistribution")}
-        value={accountsDistribution}
-        type="multiProgress"
-        description={t("accountsDistributionDescription")}
-        icon={DistributeHorizontalLeftIcon}
+        title={t("net")}
+        value={formatSignedCurrency(summary.net)}
+        trend={savingsTrend}
+        description={t("netDescription")}
+        icon={PiggyBankIcon}
       />
     </div>
   )

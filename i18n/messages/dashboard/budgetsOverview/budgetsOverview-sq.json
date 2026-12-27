@@ -1,0 +1,18 @@
+{
+  "title": "Buxhetet",
+  "description": "Shpenzimet kundrejt limiteve tuaja këtë muaj",
+  "totalBudget": "Buxheti total",
+  "noTotalBudget": "Nuk është vendosur buxhet total",
+  "spentOf": "{spent} nga {limit}",
+  "left": "{amount} të mbetura",
+  "over": "{amount} mbi limit",
+  "nearLimit": "Afër limitit",
+  "overLimit": "Mbi limit",
+  "percent": "{value}%",
+  "more": "{count, plural, one {# buxhet tjetër} other {# buxhete të tjera}}",
+  "note": "Buxhetet numërojnë vetëm shpenzimet, jo abonimet.",
+  "manage": "Menaxho buxhetet",
+  "emptyTitle": "Ende asnjë buxhet",
+  "emptyDescription": "Vendosni një buxhet mujor për të parë sa ju ka mbetur.",
+  "goToBudgets": "Shko te buxhetet"
+}

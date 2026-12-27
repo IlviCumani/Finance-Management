@@ -16,6 +16,10 @@ import { InformationCircleIcon } from "@hugeicons/core-free-icons"
 import type { BudgetCategory } from "@/types/budget/budget-types"
 import { formatCurrency } from "@/lib/format/number-format"
 import { cn } from "@/lib/utils"
+import {
+  BUDGET_PROGRESS_CLASS,
+  budgetUtilization,
+} from "@/lib/budget/utilization"
 import { BudgetForm } from "../budget-category-form"
 import { useRef, useState } from "react"
 import { confirm } from "@/components/ui/confirmer"
@@ -34,11 +38,13 @@ export function BudgetCard({ category }: BudgetCardProps) {
   const [open, setOpen] = useState(false)
   const skipOpenRef = useRef(false)
   const { name, description, amount, budgetLimit } = category
-  const utilization = budgetLimit > 0 ? (amount / budgetLimit) * 100 : 0
-  const remaining = budgetLimit - amount
-  const isWarning = utilization >= 80 && utilization < 100
-  const isFilled = utilization === 100
-  const isOverLimit = utilization > 100
+  const {
+    percent: utilization,
+    remaining,
+    status,
+  } = budgetUtilization(amount, budgetLimit)
+  const isWarning = status === "near"
+  const isOverLimit = status === "over"
 
   function handleOpenChange(nextOpen: boolean) {
     if (!nextOpen) {
@@ -113,12 +119,7 @@ export function BudgetCard({ category }: BudgetCardProps) {
           </div>
           <Progress
             value={utilization}
-            className={cn(
-              "h-2",
-              isWarning && "[&>div]:bg-amber-500",
-              isFilled && "[&>div]:bg-muted-foreground",
-              isOverLimit && "[&>div]:bg-red-500"
-            )}
+            className={cn("h-2", BUDGET_PROGRESS_CLASS[status])}
           />
           <div className="flex items-center justify-between">
             {isWarning && (
