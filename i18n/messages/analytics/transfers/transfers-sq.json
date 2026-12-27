@@ -1,0 +1,9 @@
+{
+  "title": "Transfertat mes Llogarive",
+  "description": "Para të lëvizura nga një llogari në tjetrën. Klikoni një rresht për të parë transfertat.",
+  "total": "Gjithsej të lëvizura",
+  "count": "{count, plural, one {# transfertë} other {# transferta}}",
+  "noDestination": "Pa destinacion",
+  "emptyTitle": "Asnjë transfertë në këtë periudhë",
+  "emptyDescription": "Transfertat mes llogarive tuaja do të shfaqen këtu."
+}

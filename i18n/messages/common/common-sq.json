@@ -24,5 +24,11 @@
     "tooLarge": "{name} është më i madh se {size} MB",
     "unsupportedType": "{name} nuk është imazh JPEG, PNG ose WebP",
     "tooMany": "Mund të shtosh deri në {max} imazhe"
+  },
+  "dateRange": {
+    "label": "Periudha",
+    "presets": "Periudha të shpejta",
+    "apply": "Zbato",
+    "cancel": "Anulo"
   }
 }

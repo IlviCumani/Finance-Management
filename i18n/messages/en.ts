@@ -15,6 +15,7 @@ import recurringTransactions from "./recurringTransactions/recurringTransactions
 import dashboard from "./dashboard/dashboard-en"
 import budgets from "./budgets/budgets-en"
 import savings from "./savings/savings-en"
+import analytics from "./analytics/analytics-en"
 
 const messages = {
   common,
@@ -34,6 +35,7 @@ const messages = {
   dashboard,
   budgets,
   savings,
+  analytics,
 } as const
 
 export default messages

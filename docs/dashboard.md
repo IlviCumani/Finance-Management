@@ -110,14 +110,13 @@ app/(app-layout)/dashboard/
 ├── dashboard-data.ts                 # getDashboardData: fetches and assembles everything
 ├── period.ts                         # PERIOD_KEYS, PERIOD_MONTHS, parsePeriodKey (client-safe)
 ├── period-summary.ts                 # Pure period maths: ranges, buckets, totals, balance history
-├── utils.ts                          # isIncome, isExpense, getPercentageDifference
 └── _components/
     ├── header/                       # Page header with the period tabs
     ├── period-tabs/                  # PeriodTabs (Tabs root + URL), PeriodTabsList
     └── layout/
         ├── index.tsx                 # Arranges the cards for one period
-        ├── charts.tsx                # Client wrappers that add a compact y-axis
-        ├── information-cards/        # Four summary cards
+        ├── charts.tsx                # Client wrappers that add a compact y-axis (hooks/use-compact-number.ts)
+        ├── information-cards/        # Four summary cards, built from the shared InformationCard
         ├── cash-flow/
         ├── spending-by-category/
         ├── budgets-overview/
@@ -126,6 +125,8 @@ app/(app-layout)/dashboard/
         ├── balance-trend/
         └── accounts-distribution/
 
+app/(app-layout)/_components/information-card/  # InformationCard, and changeTrend in trend.ts (shared with analytics)
+lib/transaction/classify.ts           # isIncome, isExpense, getPercentageDifference
 lib/budget/utilization.ts             # Budget thresholds shared with the budgets page
 __tests__/dashboard/                  # Period ranges, buckets, totals and balance history
 ```

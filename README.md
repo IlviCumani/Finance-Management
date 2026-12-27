@@ -11,7 +11,7 @@
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_v4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![shadcn/ui](https://img.shields.io/badge/shadcn/ui-000000?style=for-the-badge&logo=shadcnui&logoColor=white)](https://ui.shadcn.com/)
 
-A modern, full-featured personal finance management application built with the latest web technologies. Track income, expenses, transfers, subscriptions, and budgets, with a dashboard that brings them together. Savings goals and analytics are planned.
+A modern, full-featured personal finance management application built with the latest web technologies. Track income, expenses, transfers, subscriptions, and budgets, with a dashboard that brings them together and an analytics page for any date range.
 
 [Getting Started](#-getting-started) · [Features](#-features) · [Tech Stack](#-tech-stack) · [Architecture](#-architecture) · [Documentation](#-documentation)
 
@@ -95,8 +95,8 @@ Set financial targets with deadlines and track progress toward each goal. The pa
 <tr>
 <td width="50%">
 
-### 📈 Analytics (planned)
-Visualize spending habits across categories, time periods, and accounts. The page is a placeholder for now.
+### 📈 Analytics
+Pick any date range to see spending by category, money in and out of each account, transfers between accounts, and subscription costs, each compared with the previous period. Click an item for its transactions.
 
 </td>
 <td width="50%">
@@ -193,7 +193,7 @@ finance-management/
 │   │   ├── recurring-transactions/   # Subscription/recurring payments
 │   │   ├── budgets/                  # Budget tracking
 │   │   ├── savings/                  # Savings goals (placeholder)
-│   │   ├── analytics/                # Charts & reports (placeholder)
+│   │   ├── analytics/                # Date-range analytics with drill-down
 │   │   ├── settings/                 # User settings
 │   │   │   ├── transaction-categories/
 │   │   │   ├── profile/              # (placeholder)

@@ -1,4 +1,4 @@
-import { Transaction } from "@/types/transaction/transaction-types"
+import type { Transaction } from "@/types/transaction/transaction-types"
 
 export function isIncome(t: Transaction): boolean {
   return t.transactionType === "income"

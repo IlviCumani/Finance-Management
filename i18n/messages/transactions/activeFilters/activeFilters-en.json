@@ -1,0 +1,12 @@
+{
+  "label": "Active filters",
+  "from": "From {date}",
+  "to": "Until {date}",
+  "account": "Account: {name}",
+  "category": "Category: {name}",
+  "type": "Type: {type}",
+  "name": "Name: {name}",
+  "unknownAccount": "Unknown account",
+  "unknownCategory": "Unknown category",
+  "clear": "Clear filters"
+}

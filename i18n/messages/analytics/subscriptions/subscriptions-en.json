@@ -1,0 +1,15 @@
+{
+  "title": "Subscriptions",
+  "description": "Charges made by your recurring transactions in this range. Click one to see its charges.",
+  "charged": "Charged in this range",
+  "committedMonthly": "Monthly cost of active subscriptions",
+  "committedYearly": "{amount} a year",
+  "activeCount": "{count, plural, one {# active subscription} other {# active subscriptions}}",
+  "charges": "{count, plural, one {# charge} other {# charges}}",
+  "nextCharge": "Next charge {date}",
+  "paused": "Paused",
+  "notLinked": "No longer set up",
+  "manage": "Manage",
+  "emptyTitle": "No subscription charges in this range",
+  "emptyDescription": "Charges appear here when a recurring transaction is processed."
+}

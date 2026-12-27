@@ -17,11 +17,15 @@ import {
   balanceChanges,
   reverseBalanceChanges,
 } from "@/lib/transaction/balance"
+import {
+  getPercentageDifference,
+  isExpense,
+  isIncome,
+} from "@/lib/transaction/classify"
 import type { Account } from "@/types/account/account-types"
 import type { Transaction } from "@/types/transaction/transaction-types"
 
 import { PERIOD_MONTHS, type PeriodKey } from "./period"
-import { getPercentageDifference, isExpense, isIncome } from "./utils"
 
 export type DateRange = { from: Date; to: Date }
 

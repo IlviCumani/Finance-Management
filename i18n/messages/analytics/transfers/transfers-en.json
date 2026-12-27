@@ -1,0 +1,9 @@
+{
+  "title": "Transfers Between Accounts",
+  "description": "Money moved from one account to another. Click a row to see the transfers.",
+  "total": "Total moved",
+  "count": "{count, plural, one {# transfer} other {# transfers}}",
+  "noDestination": "No destination",
+  "emptyTitle": "No transfers in this range",
+  "emptyDescription": "Transfers between your accounts will appear here."
+}
