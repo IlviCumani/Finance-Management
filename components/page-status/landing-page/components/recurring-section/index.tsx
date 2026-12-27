@@ -1,7 +1,7 @@
 "use client"
 
 import Image from "next/image"
-import RecurringImage from "@/assets/temp-images/goku-yellow.avif"
+import RecurringImage from "@/assets/temp-images/goku-red.jpg"
 import { motion } from "motion/react"
 import {
   ScrollReveal,
