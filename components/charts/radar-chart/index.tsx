@@ -101,7 +101,7 @@ export function RadarChart({
           )}
         />
         {showLegend && (
-          <ChartLegend className="mt-8" content={<ChartLegendContent />} />
+          <ChartLegend content={<ChartLegendContent className="mt-8" />} />
         )}
         {allUniqueKeysInData.map((key: string) => {
           return (

@@ -67,8 +67,7 @@ Before calling a code change done, run lint, typecheck, format check and tests. 
 Baseline on 2026-12-26, so you can tell old failures from new ones:
 
 - `npm run lint` fails with 51 errors, all in `.agents/`. The scoped command above has 0 errors, only warnings.
-- `npm run typecheck` fails with 2 errors: the legend `className` prop in `components/charts/pie-chart` and `components/charts/radar-chart`.
-- Because of these, `npm run quality` stops at lint. Run the checks separately.
+- Because of this, `npm run quality` stops at lint. Run the checks separately.
 
 Remove entries from this list once they are fixed.
 

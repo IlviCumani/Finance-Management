@@ -98,8 +98,12 @@ export function PieChart({
         })}
         {showLegend && allUniqueKeysInData.length < 2 && (
           <ChartLegend
-            content={<ChartLegendContent nameKey={labelKey} />}
-            className="-translate-y-2 flex-wrap gap-2 *:basis-1/4 *:justify-center"
+            content={
+              <ChartLegendContent
+                nameKey={labelKey}
+                className="-translate-y-2 flex-wrap gap-2 *:basis-1/4 *:justify-center"
+              />
+            }
           />
         )}
         {allUniqueKeysInData.map((key: string, index: number) => {
