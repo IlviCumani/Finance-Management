@@ -1,0 +1,14 @@
+{
+  "title": "Shpenzimet sipas Kategorisë",
+  "description": "Shpenzime dhe abonime. Klikoni një kategori për të parë transaksionet e saj.",
+  "other": "Të tjera",
+  "share": "{value}%",
+  "count": "{count, plural, one {# transaksion} other {# transaksione}}",
+  "changeUp": "{value}% më shumë se {days, plural, one {ditën} other {# ditët}} e mëparshme",
+  "changeDown": "{value}% më pak se {days, plural, one {ditën} other {# ditët}} e mëparshme",
+  "new": "E re",
+  "newDescription": "Asgjë e shpenzuar këtu në {days, plural, one {ditën} other {# ditët}} e mëparshme",
+  "total": "Shpenzimet gjithsej",
+  "emptyTitle": "Asnjë shpenzim në këtë periudhë",
+  "emptyDescription": "Shpenzimet dhe abonimet e kësaj periudhe do të shfaqen këtu."
+}

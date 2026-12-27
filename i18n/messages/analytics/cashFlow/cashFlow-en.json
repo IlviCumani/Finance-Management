@@ -1,0 +1,12 @@
+{
+  "title": "Cash Flow",
+  "description": "{size, select, day {Income and spending per day} week {Income and spending per week} other {Income and spending per month}}. Click a column to see its transactions.",
+  "income": "Income",
+  "spending": "Spending",
+  "average": "{size, select, day {Average spending per day} week {Average spending per week} other {Average spending per month}}",
+  "peak": "Highest spending",
+  "peakValue": "{size, select, day {{amount} on {label}} week {{amount} in the week of {label}} other {{amount} in {label}}}",
+  "emptyTitle": "No income or spending in this range",
+  "emptyDescription": "Pick another range or add transactions.",
+  "goToTransactions": "Go to transactions"
+}

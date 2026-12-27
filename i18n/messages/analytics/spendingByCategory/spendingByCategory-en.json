@@ -1,0 +1,14 @@
+{
+  "title": "Spending by Category",
+  "description": "Expenses and subscriptions. Click a category to see its transactions.",
+  "other": "Other",
+  "share": "{value}%",
+  "count": "{count, plural, one {# transaction} other {# transactions}}",
+  "changeUp": "{value}% more than the previous {days, plural, one {day} other {# days}}",
+  "changeDown": "{value}% less than the previous {days, plural, one {day} other {# days}}",
+  "new": "New",
+  "newDescription": "Nothing spent here in the previous {days, plural, one {day} other {# days}}",
+  "total": "Total spending",
+  "emptyTitle": "No spending in this range",
+  "emptyDescription": "Expenses and subscriptions in this range will appear here."
+}

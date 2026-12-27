@@ -1,0 +1,13 @@
+{
+  "title": "Money by Account",
+  "description": "What came into and went out of each account. Click an account for details.",
+  "income": "Income",
+  "transfersIn": "Transfers in",
+  "spending": "Spending",
+  "transfersOut": "Transfers out",
+  "net": "Net",
+  "moneyIn": "In {amount}",
+  "moneyOut": "Out {amount}",
+  "emptyTitle": "No account activity in this range",
+  "emptyDescription": "Income, spending and transfers in this range will appear here."
+}

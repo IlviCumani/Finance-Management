@@ -13,12 +13,7 @@ import {
   StatValue,
 } from "@/components/ui/stat"
 
-export type Trend = {
-  direction: "up" | "down" | "flat"
-  /** Whether the change is good news: a rise in spending is not. */
-  tone: "good" | "bad" | "neutral"
-  label: string
-}
+import type { Trend } from "./trend"
 
 type InformationCardProps = {
   title: string

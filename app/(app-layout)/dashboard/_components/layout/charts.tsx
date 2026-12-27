@@ -1,23 +1,10 @@
 "use client"
 
-import { useLocale } from "next-intl"
-
 import { ColumnChart, LineChart } from "@/components/charts"
 import type { ChartData } from "@/components/charts/chart-helpers"
+import { useCompactNumber } from "@/hooks/use-compact-number"
 
-/**
- * The dashboard's cartesian charts with a compact y-axis (12K, 1.5M). The
- * formatter is a function, so it has to be created on the client.
- */
-function useCompactNumber() {
-  const locale = useLocale()
-  const formatter = new Intl.NumberFormat(locale, {
-    notation: "compact",
-    maximumFractionDigits: 1,
-  })
-  return (value: string) => formatter.format(Number(value))
-}
-
+/** The dashboard's cartesian charts, with a compact y-axis. */
 type ChartProps = {
   data: Array<ChartData>
   colours?: Array<string> | Record<string, string>

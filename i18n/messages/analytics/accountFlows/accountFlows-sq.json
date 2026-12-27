@@ -1,0 +1,13 @@
+{
+  "title": "Paratë sipas Llogarisë",
+  "description": "Çfarë hyri dhe doli nga secila llogari. Klikoni një llogari për detaje.",
+  "income": "Të ardhura",
+  "transfersIn": "Transferta hyrëse",
+  "spending": "Shpenzime",
+  "transfersOut": "Transferta dalëse",
+  "net": "Neto",
+  "moneyIn": "Hyrje {amount}",
+  "moneyOut": "Dalje {amount}",
+  "emptyTitle": "Asnjë aktivitet llogarie në këtë periudhë",
+  "emptyDescription": "Të ardhurat, shpenzimet dhe transfertat e kësaj periudhe do të shfaqen këtu."
+}

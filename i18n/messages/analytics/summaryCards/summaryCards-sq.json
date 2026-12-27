@@ -1,0 +1,16 @@
+{
+  "income": "Të ardhura",
+  "incomeDescription": "Të marra në këtë periudhë",
+  "spending": "Shpenzime",
+  "spendingDescription": "Shpenzime dhe abonime",
+  "net": "Kursimi Neto",
+  "netDescription": "Të ardhurat minus shpenzimet",
+  "subscriptions": "Abonime",
+  "subscriptionsDescription": "{share}% e shpenzimeve tuaja",
+  "noSpending": "Asnjë shpenzim në këtë periudhë",
+  "vsPrevious": "{value}% krahasuar me {days, plural, one {ditën} other {# ditët}} e mëparshme",
+  "savedShare": "{value}% e të ardhurave u kursye",
+  "overspentShare": "U shpenzua {value}% më shumë se sa u fitua",
+  "noIncome": "Asnjë e ardhur në këtë periudhë",
+  "noComparison": "Ende asgjë për të krahasuar"
+}

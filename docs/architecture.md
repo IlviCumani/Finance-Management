@@ -116,10 +116,10 @@ Each page renders its own `PageHeader` with the title, description, actions, and
 
 ### Page Status
 
-| Route                                                                                                                   | Status                                                  |
-| :---------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------ |
-| `/dashboard`, `/transactions`, `/accounts`, `/recurring-transactions`, `/budgets`, `/settings/transaction-categories`   | Implemented                                             |
-| `/savings`, `/analytics`, `/settings/profile`, `/settings/preferences`, `/settings/security`, `/settings/notifications` | Placeholder that renders the "under development" screen |
+| Route                                                                                                                                         | Status                                                  |
+| :-------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------ |
+| `/dashboard`, `/transactions`, `/accounts`, `/recurring-transactions`, `/budgets`, `/savings`, `/analytics`, `/settings/transaction-categories` | Implemented                                             |
+| `/settings/profile`, `/settings/preferences`, `/settings/security`, `/settings/notifications`                                                 | Placeholder that renders the "under development" screen |
 
 `/settings` has no page of its own; the sidebar entry only expands the sub-menu.
 

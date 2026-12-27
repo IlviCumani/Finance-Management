@@ -75,7 +75,7 @@ The table disables the actions menu for `subscription` transactions, so users ca
 3. Fetches those accounts and categories in parallel, with `getAccountsByIds()` and `getTransactionCategoriesByIds()`
 4. Maps the rows to camelCase `Transaction` objects with the account and category joined on
 
-The transactions page calls it without a range; budgets pass the current month, and the dashboard passes only `from`, so that future-dated rows are included.
+The transactions page passes the dates from its URL filters, or no range without them. Budgets pass the current month, the dashboard passes only `from` so that future-dated rows are included, and the analytics page passes its range plus the equally long span before it.
 
 ---
 
@@ -109,6 +109,25 @@ There is no column sorting. Amounts are shown as plain numbers without a currenc
 
 ---
 
+## URL Filters
+
+The transactions page can be opened already filtered, for example from the analytics page's **View all transactions** button. `parseTransactionFilters()` in `lib/transaction/filters.ts` reads these search params and drops invalid values:
+
+| Param | Value | Matches |
+|:---|:---|:---|
+| `from` | `yyyy-MM-dd` | Transactions on or after the start of that day |
+| `to` | `yyyy-MM-dd` | Transactions on or before the end of that day. Reversed dates are swapped |
+| `account` | Account id | The source account, or the account a transfer went to |
+| `category` | Category id | That category |
+| `type` | `income`, `expense`, `transfer` or `subscription` | That type |
+| `name` | Text | The whole name, ignoring case and surrounding spaces |
+
+The dates go to `listTransactions`; the page applies the other filters on the server with `matchesTransactionFilters()`. Build links with `transactionsHref(filters)`.
+
+While any filter is set, `ActiveFilters` shows each one as a badge above the table, with a **Clear filters** link back to `/transactions`. The table's search and pagination then work within the filtered rows.
+
+---
+
 ## Transaction Form
 
 The transaction form adapts based on the selected type:
@@ -132,10 +151,11 @@ The form uses **React Hook Form** with **Zod**. These rules run only in the brow
 
 ```
 app/(app-layout)/transactions/
-├── page.tsx                        # Server Component — fetches and renders
+├── page.tsx                        # Server Component — reads URL filters, fetches and renders
 ├── actions.ts                      # Server Actions — createTransaction, deleteTransaction
 └── _components/
     ├── header/index.tsx            # Page header with create button
+    ├── active-filters/index.tsx    # Badges for the URL filters, and Clear filters
     ├── transaction-table/
     │   ├── index.tsx               # TanStack Table wrapper
     │   └── get-columns.tsx         # Column definitions
@@ -144,6 +164,8 @@ app/(app-layout)/transactions/
         └── use-form-schema.ts      # Zod schema with translated messages
 
 lib/transaction/balance.ts          # balanceChanges, reverseBalanceChanges
+lib/transaction/classify.ts         # isIncome, isExpense, getPercentageDifference
+lib/transaction/filters.ts          # URL filters: parse, match, build links
 lib/supabase/mutations/transaction.ts  # insertTransaction, deleteTransactionById
 lib/supabase/queries/transaction.ts    # listTransactions
 ```

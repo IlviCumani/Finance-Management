@@ -1,0 +1,12 @@
+{
+  "label": "Filtrat aktivë",
+  "from": "Nga {date}",
+  "to": "Deri më {date}",
+  "account": "Llogaria: {name}",
+  "category": "Kategoria: {name}",
+  "type": "Lloji: {type}",
+  "name": "Emri: {name}",
+  "unknownAccount": "Llogari e panjohur",
+  "unknownCategory": "Kategori e panjohur",
+  "clear": "Pastro filtrat"
+}
