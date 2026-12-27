@@ -9,7 +9,6 @@ import { CardSwapCard } from "./card-swap-card"
 import SplitText from "@/components/page-status/landing-page/components/ui/split-text"
 import { Button } from "@/components/ui/button"
 import Image1PNG from "@/assets/temp-images/goku-blue.jpg"
-// import Image2PNG from "@/assets/temp-images/goku-yellow.avif"
 import Image3PNG from "@/assets/temp-images/goku-red.jpg"
 
 export default function HeroSection() {
