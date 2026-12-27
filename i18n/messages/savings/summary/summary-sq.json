@@ -1,0 +1,6 @@
+{
+  "title": "Totali i kursyer",
+  "ofTarget": "nga {amount} në {count, plural, one {# objektiv aktiv} other {# objektiva aktive}}",
+  "stillNeeded": "Mbetet për t'u kursyer: {amount}",
+  "purchased": "{count, plural, one {# objektiv i blerë} other {# objektiva të blerë}}"
+}

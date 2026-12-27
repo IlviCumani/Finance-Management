@@ -1,0 +1,23 @@
+{
+  "titleRequired": "Enter what you're saving for",
+  "amountRequired": "Enter an amount",
+  "amountWholeNumber": "Use a whole number",
+  "amountMin": "The amount must be greater than 0",
+  "accountRequired": "Choose an account",
+  "targetDatePast": "The target date can't be in the past",
+  "transactionCategoryRequired": "Choose an expense category",
+  "transactionCategoryInvalid": "Choose one of your expense categories",
+  "transactionDateRequired": "Choose the purchase date",
+  "transactionDateFuture": "The purchase date can't be in the future",
+  "exceedsAvailable": "Only {amount} is available on this account",
+  "exceedsRemaining": "This goal needs only {amount} more",
+  "goalFunded": "This goal is already fully funded",
+  "exceedsSaved": "Only {amount} is set aside for this goal",
+  "targetBelowSaved": "The target can't be below the {amount} already saved",
+  "accountLocked": "Withdraw the money set aside before changing the account",
+  "goalNotActive": "This goal has already been purchased",
+  "goalNotFound": "Saving goal not found",
+  "accountNotFound": "Account not found",
+  "tooManyImages": "A goal can have at most 5 images",
+  "imageNotFound": "An image couldn't be found. Upload it again."
+}

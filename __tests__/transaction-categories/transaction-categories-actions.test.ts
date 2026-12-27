@@ -11,6 +11,7 @@ vi.mock("@/lib/supabase/actions", () => ({
     from: () => {
       const chain: Record<string, unknown> = {}
       chain.select = vi.fn().mockReturnValue(chain)
+      chain.overrideTypes = vi.fn().mockReturnValue(chain)
       chain.insert = vi.fn().mockResolvedValue(insertResult)
       chain.update = vi.fn().mockReturnValue(chain)
       chain.delete = vi.fn().mockReturnValue(chain)
@@ -43,8 +44,8 @@ vi.mock("next-intl/server", () => ({
     .mockResolvedValue((key: string) => `translated:${key}`),
 }))
 
+import { listTransactionCategories } from "@/lib/supabase/queries/transaction-category"
 import {
-  getTransactionCategories,
   createTransactionCategory,
   updateTransactionCategory,
   deleteTransactionCategory,
@@ -58,7 +59,7 @@ function buildFormData(entries: Record<string, string>): FormData {
   return formData
 }
 
-describe("getTransactionCategories", () => {
+describe("listTransactionCategories", () => {
   beforeEach(() => {
     selectResult = { data: [], error: null }
   })
@@ -88,7 +89,7 @@ describe("getTransactionCategories", () => {
       error: null,
     }
 
-    const result = await getTransactionCategories()
+    const result = await listTransactionCategories()
 
     expect(result.error).toBeUndefined()
     expect(result.data).toHaveLength(2)
@@ -107,14 +108,14 @@ describe("getTransactionCategories", () => {
   it("returns empty array when no categories exist", async () => {
     selectResult = { data: [], error: null }
 
-    const result = await getTransactionCategories()
+    const result = await listTransactionCategories()
     expect(result.data).toEqual([])
   })
 
   it("returns error when fetch fails", async () => {
     selectResult = { data: null, error: { message: "Connection refused" } }
 
-    const result = await getTransactionCategories()
+    const result = await listTransactionCategories()
     expect(result.error).toBe("Connection refused")
   })
 })

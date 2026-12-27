@@ -1,0 +1,8 @@
+{
+  "title": "Mark “{title}” as purchased",
+  "description": "This records the price as an expense on {account}, so its balance goes down now. The {saved} set aside is released.",
+  "amount": "Price paid",
+  "category": "Expense category",
+  "date": "Purchase date",
+  "success": "Goal purchased. The expense was added to your transactions."
+}

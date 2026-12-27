@@ -14,13 +14,13 @@ FinSanctuary is a Next.js 16 application designed to deploy on **Vercel** (recom
 
 - A **Supabase** project with the database schema configured (see [database.md](database.md))
 - A hosting platform that supports Next.js (Vercel, Netlify, Railway, self-hosted Node.js)
-- Node.js 18.17 or later
+- Node.js 20.9 or later (required by Next.js 16; CI uses Node.js 22)
 
 ---
 
 ## Environment Variables
 
-All required environment variables are defined in `.env.example`:
+Copy `.env.example` to `.env.local` for local development. The variables are:
 
 ### Public Variables (Exposed to Browser)
 
@@ -28,10 +28,10 @@ All required environment variables are defined in `.env.example`:
 |:---|:---|
 | `NEXT_PUBLIC_SUPABASE_URL` | Your Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anonymous/public key |
-| `NEXT_PUBLIC_SUPABASE_STORAGE_URL` | Supabase storage endpoint |
-| `NEXT_PUBLIC_APP_URL` | Application URL (e.g., `https://app.example.com`) |
-| `NEXT_PUBLIC_LOGO_DEV_KEY` | API key for logo.dev service |
-| `NEXT_PUBLIC_LOGDEV_URL` | Logo.dev base URL |
+| `NEXT_PUBLIC_SUPABASE_STORAGE_URL` | Supabase storage endpoint. Not read by any code yet |
+| `NEXT_PUBLIC_APP_URL` | Application URL without a trailing slash (e.g., `https://app.example.com`). Used to build the Google OAuth redirect URL |
+| `NEXT_PUBLIC_LOGO_DEV_KEY` | Publishable logo.dev key, used for subscription logos and the Google logo |
+| `NEXT_PUBLIC_LOGDEV_URL` | Logo.dev base URL. Not read by any code; the URL is hardcoded in `lib/utils.ts` |
 
 ### Server-Only Variables
 
@@ -39,6 +39,7 @@ All required environment variables are defined in `.env.example`:
 |:---|:---|
 | `SUPABASE_SERVICE_ROLE_KEY` | Admin-level Supabase key (bypasses RLS) |
 | `CRON_SECRET` | Bearer token for CRON endpoint authorization |
+| `ALLOWED_DEV_ORIGINS` | Optional, development only, not in `.env.example`. One extra origin allowed to reach the dev server, for example when testing from a phone (`next.config.ts`) |
 
 > **Security note**: Never prefix server-only secrets with `NEXT_PUBLIC_`. The service role key grants full database access and must remain server-side only.
 
@@ -75,22 +76,20 @@ The `postinstall` script runs `patch-package` automatically.
 
 ### 4. CRON Job Setup
 
-Configure a Vercel Cron Job to trigger the recurring transaction processor:
-
-Create or add to `vercel.json`:
+`vercel.json` already schedules the recurring transaction processor:
 
 ```json
 {
   "crons": [
     {
       "path": "/api/cron/process-recurring-transactions",
-      "schedule": "0 */6 * * *"
+      "schedule": "0 0 * * *"
     }
   ]
 }
 ```
 
-This runs the CRON every 6 hours. Adjust the schedule as needed.
+This runs the job once a day at 00:00 UTC. See [subscriptions.md](subscriptions.md#cron-processing-pipeline) for what it does and its current multi-user limitation.
 
 > Note: Vercel Cron sends requests with the `Authorization` header set to `Bearer <CRON_SECRET>` if you configure the `CRON_SECRET` environment variable.
 
@@ -117,8 +116,8 @@ The production server starts on port 3000 by default (configure via `PORT` env v
 For self-hosted deployments, use a system cron job or external scheduler:
 
 ```bash
-# Example: run every 6 hours via crontab
-0 */6 * * * curl -H "Authorization: Bearer YOUR_CRON_SECRET" https://your-app.com/api/cron/process-recurring-transactions
+# Example: run daily at midnight via crontab
+0 0 * * * curl -H "Authorization: Bearer YOUR_CRON_SECRET" https://your-app.com/api/cron/process-recurring-transactions
 ```
 
 ---
@@ -133,30 +132,24 @@ npm run quality
 
 This executes in order:
 1. **ESLint** — Linting
-2. **TypeScript** — Type checking (`tsc --noEmit`)
+2. **TypeScript** — Type checking (`next typegen && tsc --noEmit`). `next typegen` creates `next-env.d.ts` and the route types first. Both are gitignored, so a fresh checkout such as CI doesn't have them, and without them `tsc` can't resolve image imports like `.jpg`.
 3. **Prettier** — Format checking
 4. **Vitest** — Test suite
 
-### CI/CD Integration
+The command stops at the first check that fails.
 
-Example GitHub Actions workflow:
+### CI/CD
 
-```yaml
-name: Quality Check
-on: [push, pull_request]
+Two GitHub Actions workflows live in `.github/workflows/`:
 
-jobs:
-  quality:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: npm
-      - run: npm ci
-      - run: npm run quality
-```
+| Workflow | Runs on | What it does |
+|:---|:---|:---|
+| `ci.yml` | Pushes to `develop`, pull requests into `main` | Format check, lint, type check, tests, and production build on Node.js 22 |
+| `branch-guard.yml` | Pull requests into `main` | Fails unless the source branch is `develop` |
+
+Feature branches merge into `develop`, and `develop` merges into `main`. CI does not run on pull requests into `develop`, so run the checks locally before you merge.
+
+The build step needs `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` as repository secrets.
 
 ---
 
@@ -168,21 +161,24 @@ Create a new Supabase project at [supabase.com/dashboard](https://supabase.com/d
 
 ### 2. Apply Database Schema
 
-Apply all tables, RLS policies, and functions to the production database. See [database.md](database.md) for the full schema.
+The repository contains no migrations or SQL schema file. Recreate the schema from an existing project or from [database.md](database.md), which describes the tables, constraints, and RLS policies.
+
+Create the two triggers on `auth.users` as well; [New-User Triggers](database.md#new-user-triggers) has the SQL. They belong to the `auth` schema, so check that they are included if you copy only the `public` schema.
 
 ### 3. Configure Auth
 
 In the Supabase Dashboard under **Authentication > Settings**:
 
 - Set **Site URL** to your production URL
-- Add redirect URLs for production domain
+- Add `https://YOUR_DOMAIN/auth/callback` to the redirect URLs (and `http://localhost:3000/auth/callback` for local development)
+- Enable the **Google** provider with a Google OAuth client ID and secret, or remove the "Continue with Google" button
 - Configure email templates if needed
-- Enable/disable email confirmation as desired
+- Enable/disable email confirmation as desired. The app has no "check your email" screen; see [authentication.md](authentication.md#registration)
 
 ### 4. Security Checklist
 
 - [ ] RLS enabled on all tables
-- [ ] RLS policies restrict access to `auth.uid() = user_id`
+- [ ] RLS policies restrict each table to its owner (see [database.md](database.md#row-level-security-rls))
 - [ ] Service Role Key only used server-side
 - [ ] CRON_SECRET is a strong, randomly generated token
 - [ ] `NEXT_PUBLIC_*` variables contain no secrets
@@ -195,8 +191,8 @@ In the Supabase Dashboard under **Authentication > Settings**:
 | Area | Optimization |
 |:---|:---|
 | Server Components | Pages render on the server by default, reducing client JS |
-| Font Loading | Google Fonts loaded via `next/font` with `display: swap` |
+| Font Loading | Google Fonts are self-hosted through `next/font` |
 | Image Optimization | `next/image` with configured remote patterns |
-| Revalidation | `revalidatePath()` ensures fresh data after mutations |
+| Loading States | Implemented data pages have a `loading.tsx` skeleton |
 | Bundle Size | Client Components are used sparingly (forms, interactive UI) |
-| Middleware | Edge runtime for fast session validation |
+

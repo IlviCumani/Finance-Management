@@ -45,7 +45,7 @@ When submitting a feature request, please include:
 npm install
 ```
 
-4. Configure the required environment variables.
+4. Configure the environment variables and the Supabase database. See [Getting Started](README.md#-getting-started) in the README.
 5. Start the development server:
 
 ```bash
@@ -54,12 +54,13 @@ npm run dev
 
 ## Pull Request Process
 
-1. Create a new branch for your changes.
+1. Create a new branch from `develop` for your changes.
 2. Keep pull requests focused on a single feature or fix.
 3. Write clear commit messages.
 4. Ensure your code follows the project's coding standards.
-5. Test your changes before submitting.
-6. Update documentation when necessary.
+5. Test your changes and run `npm run quality` before submitting. CI does not run on pull requests into `develop`.
+6. Update the matching file in `docs/` when behavior changes.
+7. Open the pull request into `develop`. Pull requests into `main` are accepted only from `develop`.
 
 ## Code Style
 

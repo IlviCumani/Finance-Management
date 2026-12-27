@@ -1,0 +1,12 @@
+{
+  "reserveTitle": "Add money to {title}",
+  "releaseTitle": "Withdraw from {title}",
+  "reserveDescription": "The money stays in {account}, but it's no longer counted as available to spend.",
+  "releaseDescription": "The money becomes available to spend again.",
+  "amount": "Amount",
+  "maxReserve": "You can add up to {amount}.",
+  "maxRelease": "You can withdraw up to {amount}.",
+  "note": "Note (optional)",
+  "reserveSuccess": "Money set aside",
+  "releaseSuccess": "Money withdrawn"
+}

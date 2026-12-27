@@ -1,0 +1,23 @@
+{
+  "titleRequired": "Shkruaj për çfarë po kursen",
+  "amountRequired": "Shkruaj një shumë",
+  "amountWholeNumber": "Përdor një numër të plotë",
+  "amountMin": "Shuma duhet të jetë më e madhe se 0",
+  "accountRequired": "Zgjidh një llogari",
+  "targetDatePast": "Data e synuar nuk mund të jetë në të kaluarën",
+  "transactionCategoryRequired": "Zgjidh një kategori shpenzimi",
+  "transactionCategoryInvalid": "Zgjidh një nga kategoritë e tua të shpenzimeve",
+  "transactionDateRequired": "Zgjidh datën e blerjes",
+  "transactionDateFuture": "Data e blerjes nuk mund të jetë në të ardhmen",
+  "exceedsAvailable": "Në këtë llogari janë në dispozicion vetëm {amount}",
+  "exceedsRemaining": "Këtij objektivi i duhen vetëm {amount} më shumë",
+  "goalFunded": "Ky objektiv është plotësuar tashmë",
+  "exceedsSaved": "Për këtë objektiv janë vendosur mënjanë vetëm {amount}",
+  "targetBelowSaved": "Shuma e synuar nuk mund të jetë më e vogël se {amount} e kursyera",
+  "accountLocked": "Tërhiq paratë e vendosura mënjanë para se të ndryshosh llogarinë",
+  "goalNotActive": "Ky objektiv është blerë tashmë",
+  "goalNotFound": "Objektivi i kursimit nuk u gjet",
+  "accountNotFound": "Llogaria nuk u gjet",
+  "tooManyImages": "Një objektiv mund të ketë deri në 5 imazhe",
+  "imageNotFound": "Një imazh nuk u gjet. Ngarkoje përsëri."
+}

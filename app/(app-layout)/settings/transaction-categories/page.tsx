@@ -1,12 +1,12 @@
 import { TransactionCategoriesHeader } from "./_components/header"
 import { TransactionCategoryTable } from "./_components/transaction-category-table"
-import { getTransactionCategories } from "./actions"
+import { listTransactionCategories } from "@/lib/supabase/queries/transaction-category"
 import { toast } from "sonner"
 import { getTranslations } from "next-intl/server"
 
 export default async function TransactionCategoriesPage() {
   const t = await getTranslations("settings.transactionCategories.page")
-  const { data, error } = await getTransactionCategories()
+  const { data, error } = await listTransactionCategories()
 
   if (error) {
     toast.error(error || t("fetchError"))

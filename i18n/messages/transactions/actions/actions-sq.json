@@ -1,6 +1,4 @@
 {
-  "fetchError": "Dështoi ngarkimi i transaksioneve",
-  "createError": "Dështoi krijimi i transaksionit",
-  "updateError": "Dështoi përditësimi i transaksionit",
-  "deleteError": "Dështoi fshirja e transaksionit"
+  "accountNotFound": "Llogaria nuk u gjet",
+  "transactionNotFound": "Transaksioni nuk u gjet"
 }

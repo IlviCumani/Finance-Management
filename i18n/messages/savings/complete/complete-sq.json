@@ -1,0 +1,8 @@
+{
+  "title": "Shëno “{title}” si të blerë",
+  "description": "Kjo regjistron çmimin si shpenzim në {account}, ndaj bilanci i saj ulet tani. {saved} e vendosura mënjanë lirohen.",
+  "amount": "Çmimi i paguar",
+  "category": "Kategoria e shpenzimit",
+  "date": "Data e blerjes",
+  "success": "Objektivi u ble. Shpenzimi u shtua te transaksionet."
+}

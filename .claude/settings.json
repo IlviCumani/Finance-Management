@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__claude_ai_Supabase__apply_migration",
+      "mcp__claude_ai_Supabase__execute_sql",
+      "mcp__claude_ai_Supabase__get_advisors",
+      "Bash(python3 -)",
+      "Bash(npm run *)",
+      "Bash(sed -i '' 's/requireUser: async \\(\\) => \\({ id: USER, email: \"test@example.com\" }\\),/requireUser: async \\(\\) => \\({ id: \"user-123\", email: \"test@example.com\" }\\),/' __tests__/savings/saving-goal-images.test.ts)",
+      "Bash(npx vitest *)",
+      "Bash(npx prettier *)",
+      "Bash(npx eslint *)",
+      "Bash(node -e 'let s=\"\";process.stdin.on\\(\"data\",d=>s+=d\\).on\\(\"end\",\\(\\)=>{const r=JSON.parse\\(s\\);const m={};for\\(const f of r\\)if\\(f.errorCount\\){const k=f.filePath.replace\\(process.cwd\\(\\)+\"/\",\"\"\\);m[k]=f.errorCount}console.log\\(m\\)}\\)')",
+      "Bash(grep -v \"^$\")",
+      "Bash(gh pr *)",
+      "Bash(gh run *)",
+      "Bash(git fetch *)",
+      "Bash(node -e \"const p=require\\('./package.json'\\);console.log\\(p.engines\\)\")",
+      "Bash(curl -s \"https://api.github.com/repos/IlviCumani/Finance-Management/check-runs/161051957043/annotations\")",
+      "Bash(python3 -c \"import sys,json;[print\\(a['path'],a['start_line'],a['message']\\) for a in json.load\\(sys.stdin\\) if a['annotation_level']=='failure']\")",
+      "Bash(git ls-tree *)",
+      "Bash(grep -E '\\\\.d\\\\.ts$')",
+      "Bash(mv .next .next-ci-bak)",
+      "Bash(echo \"exit=$?\")",
+      "Bash(mv .next-ci-bak .next)"
+    ]
+  }
+}

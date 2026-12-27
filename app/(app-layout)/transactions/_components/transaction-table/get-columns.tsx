@@ -170,7 +170,7 @@ export function getColumns({
       accessorKey: "actions",
       cell: ({ row }) => {
         async function handleDelete() {
-          const { error } = await deleteTransaction(row.original)
+          const { error } = await deleteTransaction(row.original.id)
           if (error) {
             toast.error(error || t("deleteError"), {
               position: "top-right",

@@ -14,5 +14,15 @@
   "edit": "Edit",
   "delete": "Delete",
   "deleteConfirmTitle": "Are you absolutely sure?",
-  "deleteConfirmDefaultDescription": "This action cannot be undone."
+  "deleteConfirmDefaultDescription": "This action cannot be undone.",
+  "imageUpload": {
+    "add": "Add image",
+    "remove": "Remove image",
+    "makeCover": "Use as cover",
+    "cover": "Cover",
+    "hint": "JPEG, PNG or WebP, up to {size} MB each, at most {max} images. The first one is the cover.",
+    "tooLarge": "{name} is larger than {size} MB",
+    "unsupportedType": "{name} isn't a JPEG, PNG or WebP image",
+    "tooMany": "You can add up to {max} images"
+  }
 }
