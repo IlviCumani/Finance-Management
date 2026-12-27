@@ -12,7 +12,7 @@
     "lint:check": "eslint --quiet",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx}\"",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest",
     "test:ci": "vitest run",
     "postinstall": "patch-package",

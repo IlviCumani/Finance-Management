@@ -132,7 +132,7 @@ npm run quality
 
 This executes in order:
 1. **ESLint** — Linting
-2. **TypeScript** — Type checking (`tsc --noEmit`)
+2. **TypeScript** — Type checking (`next typegen && tsc --noEmit`). `next typegen` creates `next-env.d.ts` and the route types first. Both are gitignored, so a fresh checkout such as CI doesn't have them, and without them `tsc` can't resolve image imports like `.jpg`.
 3. **Prettier** — Format checking
 4. **Vitest** — Test suite
 
