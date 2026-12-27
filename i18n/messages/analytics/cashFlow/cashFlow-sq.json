@@ -1,0 +1,12 @@
+{
+  "title": "Fluksi i Parave",
+  "description": "{size, select, day {Të ardhurat dhe shpenzimet për çdo ditë} week {Të ardhurat dhe shpenzimet për çdo javë} other {Të ardhurat dhe shpenzimet për çdo muaj}}. Klikoni një kolonë për të parë transaksionet e saj.",
+  "income": "Të ardhura",
+  "spending": "Shpenzime",
+  "average": "{size, select, day {Shpenzimi mesatar në ditë} week {Shpenzimi mesatar në javë} other {Shpenzimi mesatar në muaj}}",
+  "peak": "Shpenzimi më i lartë",
+  "peakValue": "{size, select, day {{amount} më {label}} week {{amount} në javën e {label}} other {{amount} në {label}}}",
+  "emptyTitle": "Asnjë e ardhur apo shpenzim në këtë periudhë",
+  "emptyDescription": "Zgjidhni një periudhë tjetër ose shtoni transaksione.",
+  "goToTransactions": "Shko te transaksionet"
+}

@@ -1,9 +1,0 @@
-{
-  "title": "Monthly Comparison",
-  "description": "Monthly comparison over the last 3 months",
-  "totalSavings": "Total: Savings",
-  "income": "Income",
-  "expenses": "Expenses",
-  "emptyTitle": "No monthly comparison data available",
-  "emptyDescription": "No monthly comparison data available for the selected period"
-}

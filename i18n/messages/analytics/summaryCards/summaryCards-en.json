@@ -1,0 +1,16 @@
+{
+  "income": "Income",
+  "incomeDescription": "Received in this range",
+  "spending": "Spending",
+  "spendingDescription": "Expenses and subscriptions",
+  "net": "Net Saved",
+  "netDescription": "Income minus spending",
+  "subscriptions": "Subscriptions",
+  "subscriptionsDescription": "{share}% of your spending",
+  "noSpending": "No spending in this range",
+  "vsPrevious": "{value}% vs the previous {days, plural, one {day} other {# days}}",
+  "savedShare": "{value}% of income saved",
+  "overspentShare": "Spent {value}% more than earned",
+  "noIncome": "No income in this range",
+  "noComparison": "Nothing to compare with yet"
+}

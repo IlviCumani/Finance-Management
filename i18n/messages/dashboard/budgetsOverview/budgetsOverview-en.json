@@ -1,0 +1,18 @@
+{
+  "title": "Budgets",
+  "description": "Spending against your limits this month",
+  "totalBudget": "Total budget",
+  "noTotalBudget": "No total budget set",
+  "spentOf": "{spent} of {limit}",
+  "left": "{amount} left",
+  "over": "{amount} over",
+  "nearLimit": "Near limit",
+  "overLimit": "Over limit",
+  "percent": "{value}%",
+  "more": "{count, plural, one {# more budget} other {# more budgets}}",
+  "note": "Budgets count expenses only, not subscriptions.",
+  "manage": "Manage budgets",
+  "emptyTitle": "No budgets yet",
+  "emptyDescription": "Set a monthly budget to see how much you have left.",
+  "goToBudgets": "Go to budgets"
+}

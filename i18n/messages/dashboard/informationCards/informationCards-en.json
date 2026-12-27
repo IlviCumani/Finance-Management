@@ -1,13 +1,16 @@
 {
   "totalBalance": "Total Balance",
-  "totalBalanceDescription": "Total balance in the system",
-  "monthlyIncome": "Monthly Income",
-  "monthlyIncomeDescription": "Money made this month",
-  "monthlyExpenses": "Monthly Expenses",
-  "monthlyExpensesDescription": "Money spent this month",
-  "accountsDistribution": "Accounts Distribution",
-  "accountsDistributionDescription": "Money distributed in each account",
-  "trendFromLastMonth": "{value}% from last month",
-  "tooltipPercentage": "{value}%",
-  "tooltipLabelPercentage": "{label}: {value}%"
+  "totalBalanceDescription": "Across all your accounts",
+  "income": "Income",
+  "incomeDescription": "{period, select, month {Received this month} quarter {Received in the last 3 months} other {Received in the last 12 months}}",
+  "spending": "Spending",
+  "spendingDescription": "{period, select, month {Expenses and subscriptions this month} quarter {Expenses and subscriptions in the last 3 months} other {Expenses and subscriptions in the last 12 months}}",
+  "net": "Net Saved",
+  "netDescription": "Income minus spending",
+  "sinceStart": "{value}% since {date}",
+  "vsPrevious": "{value}% vs {period, select, month {the same days last month} quarter {the same days 3 months earlier} other {the same days a year earlier}}",
+  "savedShare": "{value}% of income saved",
+  "overspentShare": "Spent {value}% more than earned",
+  "noIncome": "No income in this period",
+  "noComparison": "Nothing to compare with yet"
 }

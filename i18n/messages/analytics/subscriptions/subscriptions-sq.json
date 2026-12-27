@@ -1,0 +1,15 @@
+{
+  "title": "Abonime",
+  "description": "Pagesat e bëra nga transaksionet tuaja periodike në këtë periudhë. Klikoni një për të parë pagesat e tij.",
+  "charged": "Paguar në këtë periudhë",
+  "committedMonthly": "Kostoja mujore e abonimeve aktive",
+  "committedYearly": "{amount} në vit",
+  "activeCount": "{count, plural, one {# abonim aktiv} other {# abonime aktive}}",
+  "charges": "{count, plural, one {# pagesë} other {# pagesa}}",
+  "nextCharge": "Pagesa e radhës {date}",
+  "paused": "Në pauzë",
+  "notLinked": "Nuk është më aktiv",
+  "manage": "Menaxho",
+  "emptyTitle": "Asnjë pagesë abonimi në këtë periudhë",
+  "emptyDescription": "Pagesat shfaqen këtu kur përpunohet një transaksion periodik."
+}

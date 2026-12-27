@@ -63,7 +63,7 @@ Flow inside `listBudgetCategories()`:
    c. Sum matching transaction amounts into `amount`
 5. Return mapped `BudgetCategory` objects with computed spend
 
-Only transactions of type `expense` contribute to budget utilization. Income, transfers, and **subscription charges** are excluded. The dashboard, in contrast, counts subscriptions as expenses, so its monthly total can be higher than the spend shown here.
+Only transactions of type `expense` contribute to budget utilization. Income, transfers, and **subscription charges** are excluded. The dashboard's Spending card and category breakdown, in contrast, count subscriptions, so they can be higher than the spend shown here. The dashboard's Budgets card uses the same figures as this page.
 
 The month boundaries use the server's time zone. Amounts are summed without currency conversion.
 
@@ -71,7 +71,7 @@ The month boundaries use the server's time zone. Amounts are summed without curr
 
 ## Progress & Warning Thresholds
 
-The total budget card and the category cards use the same thresholds. Only category cards show badges:
+The total budget card, the category cards and the dashboard's Budgets card use the same thresholds, from `budgetUtilization()` in `lib/budget/utilization.ts`. Only category cards show badges:
 
 | Utilization | Progress Bar | Badge (category cards) |
 |:---|:---|:---|
@@ -194,7 +194,8 @@ app/(app-layout)/budgets/
         └── use-form-schema.ts            # Zod schema with translated messages
 
 lib/budget/
-└── budget-category-validation.ts         # Validation shared by the form and Server Actions
+├── budget-category-validation.ts         # Validation shared by the form and Server Actions
+└── utilization.ts                        # Thresholds shared with the dashboard
 
 types/budget/
 └── budget-types.ts                       # BudgetCategory + BudgetCategory_Response types

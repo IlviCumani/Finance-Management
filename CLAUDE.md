@@ -5,7 +5,7 @@ Next.js 16 App Router, React 19, strict TypeScript, Supabase (Postgres, Auth, RL
 
 There is no separate backend. Server Components call the read functions in `lib/supabase/queries/`, and mutations happen in Server Actions. The only API route is the recurring-transactions cron.
 
-`analytics` and the settings pages `profile`, `preferences`, `security` and `notifications` are placeholders that render `UnderDevelopment`.
+The settings pages `profile`, `preferences`, `security` and `notifications` are placeholders that render `UnderDevelopment`.
 
 ## Documentation
 
@@ -18,8 +18,9 @@ Read the matching doc before working on an area, and update it in the same chang
 | Server Action signatures, FormData fields, query functions | `docs/api.md`            |
 | Login, Google OAuth, sessions, route protection            | `docs/authentication.md` |
 | Dashboard figures and charts                               | `docs/dashboard.md`      |
+| Analytics page, date ranges, drill-down sheet              | `docs/analytics.md`      |
 | Accounts, archiving, deletion                              | `docs/accounts.md`       |
-| Transactions, transfers, account balances                  | `docs/transactions.md`   |
+| Transactions, transfers, balances, URL filters             | `docs/transactions.md`   |
 | Recurring transactions, cron                               | `docs/subscriptions.md`  |
 | Budgets, spend computation                                 | `docs/budgets.md`        |
 | Saving goals, reserving money                              | `docs/savings.md`        |
@@ -78,7 +79,7 @@ Baseline on 2026-12-27: `npm run quality` passes. Lint reports warnings only, no
 - `lib/supabase/mutations/`: writes that must keep several rows consistent, such as a transaction and its balances
 - `lib/supabase/storage/`: buckets, object paths, browser uploads, and server-side signed links and removal. Tables store object paths, never URLs
 - `lib/supabase/user-db.ts` and `result.ts`: `getUserDb()`, `QueryResult`, `MutationResult`, `toMutationResult()`
-- `lib/<domain>/`: pure logic and validation shared by client and server, such as `lib/transaction/balance.ts`
+- `lib/<domain>/`: pure logic and validation shared by client and server, such as `lib/transaction/balance.ts` and `lib/analytics/summary.ts`
 - `types/<entity>/`: `Entity` (camelCase, used by the app) and `Entity_Response` (snake_case, the DB row)
 - `components/ui/`: shadcn/ui; `components/form-fields/`; `components/charts/`; `components/table/`
 - `__tests__/`: tests, grouped by feature

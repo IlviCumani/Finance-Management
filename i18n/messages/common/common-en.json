@@ -24,5 +24,11 @@
     "tooLarge": "{name} is larger than {size} MB",
     "unsupportedType": "{name} isn't a JPEG, PNG or WebP image",
     "tooMany": "You can add up to {max} images"
+  },
+  "dateRange": {
+    "label": "Date range",
+    "presets": "Quick ranges",
+    "apply": "Apply",
+    "cancel": "Cancel"
   }
 }

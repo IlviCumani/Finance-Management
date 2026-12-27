@@ -31,6 +31,8 @@ interface ColumnChartProps {
   formattedYAxis?: (s: string) => string
   formattedXAxis?: (s: string) => string
   className?: string
+  /** Called with the index of the clicked column's data point. */
+  onItemClick?: (index: number) => void
 }
 
 const DEFAULT_COLOURS = [
@@ -59,6 +61,7 @@ export function ColumnChart({
   formattedYAxis = (s: string) => `${s}`,
   formattedXAxis = (s: string) => `${s}`,
   className,
+  onItemClick,
 }: ColumnChartProps) {
   const allUniqueKeysInData: string[] = getAllUniqueKeysInData(data, xFieldKey)
 
@@ -110,6 +113,8 @@ export function ColumnChart({
             dataKey={key}
             fill={chartConfig[key]?.color || `var(--chart-${key})`}
             stackId={isStacked ? "a" : undefined}
+            className={onItemClick ? "cursor-pointer" : undefined}
+            onClick={onItemClick ? (_, index) => onItemClick(index) : undefined}
           />
         ))}
       </BC>

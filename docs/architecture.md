@@ -116,10 +116,10 @@ Each page renders its own `PageHeader` with the title, description, actions, and
 
 ### Page Status
 
-| Route                                                                                                                   | Status                                                  |
-| :---------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------ |
-| `/dashboard`, `/transactions`, `/accounts`, `/recurring-transactions`, `/budgets`, `/settings/transaction-categories`   | Implemented                                             |
-| `/savings`, `/analytics`, `/settings/profile`, `/settings/preferences`, `/settings/security`, `/settings/notifications` | Placeholder that renders the "under development" screen |
+| Route                                                                                                                                         | Status                                                  |
+| :-------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------ |
+| `/dashboard`, `/transactions`, `/accounts`, `/recurring-transactions`, `/budgets`, `/savings`, `/analytics`, `/settings/transaction-categories` | Implemented                                             |
+| `/settings/profile`, `/settings/preferences`, `/settings/security`, `/settings/notifications`                                                 | Placeholder that renders the "under development" screen |
 
 `/settings` has no page of its own; the sidebar entry only expands the sub-menu.
 
@@ -156,14 +156,14 @@ Supported locales: `en` (English, default), `sq` (Albanian).
 
 To add a section, create both locale files with the same keys and register them in both index files.
 
-**Not translated yet:** the landing page, the "Continue with Google" button and its divider, the breadcrumb labels on Transaction Categories, the default button labels of the confirmation dialog, and month names on dashboard charts.
+**Not translated yet:** the landing page, the "Continue with Google" button and its divider, the breadcrumb labels on Transaction Categories, the default button labels of the confirmation dialog.
 
 ---
 
 ## Component Library
 
 - `components/ui/` — shadcn/ui components (style `radix-luma`, icons from Hugeicons) plus a few custom ones such as `confirmer`, `stat`, and `color-badge`
-- `components/charts/` — Recharts wrappers: Line, Area, Bar, Column, Pie, Radar, and Radial. The dashboard uses Line, Bar, and Pie. `matrix-chart` is commented out and not exported
+- `components/charts/` — Recharts wrappers: Line, Area, Bar, Column, Pie, Radar, and Radial. The dashboard uses Line, Column, and Pie. `matrix-chart` is commented out and not exported
 - `components/table/` — TanStack Table wrapper with search, column visibility, pagination, and row actions
 - `components/page-status/` — landing page, loading skeletons, and the "under development" screen
 

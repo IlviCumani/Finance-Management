@@ -28,6 +28,8 @@ interface PieChartProps {
   baseOuterRadius?: number
   baseRingThickness?: number
   className?: string
+  /** Called with the index of the clicked slice's data point. */
+  onItemClick?: (index: number) => void
 }
 
 const BASE_OUTER_RADIUS = 130
@@ -50,6 +52,7 @@ export function PieChart({
   baseRingThickness = RING_THICKNESS,
   colours = DEFAULT_COLOURS,
   className,
+  onItemClick,
 }: PieChartProps) {
   const allUniqueKeysInData = getAllUniqueKeysInData(data, labelKey)
 
@@ -119,6 +122,10 @@ export function PieChart({
               nameKey={labelKey}
               outerRadius={outerRadius}
               innerRadius={isLastRing && !isDonut ? 0 : innerRadius}
+              className={onItemClick ? "cursor-pointer" : undefined}
+              onClick={
+                onItemClick ? (_, index) => onItemClick(index) : undefined
+              }
             />
           )
         })}
