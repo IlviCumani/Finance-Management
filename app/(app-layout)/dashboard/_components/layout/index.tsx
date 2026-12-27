@@ -26,11 +26,11 @@ export async function DashboardLayout() {
         <ExpenseBreakdown data={expenseBreakdown ?? {}} />
       </div>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <MonthlyComparison data={monthlyComparison} />
         <RecurringSubscriptions
           subscriptions={thisMonthSubscriptions.subscriptions}
           totalCost={thisMonthSubscriptions.totalCost}
         />
+        <MonthlyComparison data={monthlyComparison} />
       </div>
     </div>
   )
