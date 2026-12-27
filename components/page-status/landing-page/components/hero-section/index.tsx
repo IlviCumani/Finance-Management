@@ -9,7 +9,7 @@ import { CardSwapCard } from "./card-swap-card"
 import SplitText from "@/components/page-status/landing-page/components/ui/split-text"
 import { Button } from "@/components/ui/button"
 import Image1PNG from "@/assets/temp-images/goku-blue.jpg"
-import Image2PNG from "@/assets/temp-images/goku-yellow.avif"
+// import Image2PNG from "@/assets/temp-images/goku-yellow.avif"
 import Image3PNG from "@/assets/temp-images/goku-red.jpg"
 
 export default function HeroSection() {
@@ -92,8 +92,8 @@ export default function HeroSection() {
           className="relative right-auto bottom-auto h-full w-full translate-x-[5%] translate-y-[20%] max-[768px]:translate-x-[25%] max-[768px]:translate-y-[25%] max-[768px]:scale-[0.75] max-[480px]:origin-top max-[480px]:translate-x-[25%] max-[480px]:translate-y-[25%] max-[480px]:scale-[0.55]"
         >
           <CardSwapCard imageurl={Image1PNG.src} />
-          <CardSwapCard imageurl={Image2PNG.src} />
           <CardSwapCard imageurl={Image3PNG.src} />
+          <CardSwapCard imageurl={Image1PNG.src} />
         </CardSwap>
       </div>
     </div>
