@@ -1,6 +1,6 @@
 {
   "title": "Balance Trend",
-  "description": "Balance trend over the last 30 days",
-  "emptyTitle": "No balance trend data available",
-  "emptyDescription": "No balance trend data available for the selected period"
+  "description": "{period, select, month {Balance of each account at the end of every day this month} quarter {Balance of each account at the end of every week over the last 3 months} other {Balance of each account at the end of every month over the last 12 months}}",
+  "emptyTitle": "No balance history",
+  "emptyDescription": "Add an account to follow how its balance changes."
 }

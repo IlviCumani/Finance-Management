@@ -9,3 +9,9 @@ export function formatCurrency(amount: number, currency: string = "ALL") {
 export function formatNumberForUI(number: number): number {
   return Math.round(number * 100) / 100
 }
+
+/** Like `formatCurrency`, but keeps a minus sign for negative amounts. */
+export function formatSignedCurrency(amount: number, currency?: string) {
+  const formatted = formatCurrency(amount, currency)
+  return amount < 0 ? `−${formatted}` : formatted
+}

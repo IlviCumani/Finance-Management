@@ -1,0 +1,8 @@
+{
+  "label": "Period",
+  "month": "This month",
+  "quarter": "3 months",
+  "year": "12 months",
+  "errorTitle": "The dashboard couldn't be loaded",
+  "errorDescription": "Your data couldn't be read. Reload the page to try again."
+}

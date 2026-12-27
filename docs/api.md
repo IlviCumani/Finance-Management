@@ -188,9 +188,9 @@ See [savings.md](savings.md) for the rules and the UI.
 
 **File**: `app/(app-layout)/dashboard/dashboard-data.ts`
 
-| Function             | Returns                                            | Description                                                                         |
-| :------------------- | :------------------------------------------------- | :---------------------------------------------------------------------------------- |
-| `getDashboardData()` | Totals, chart data, and this month's subscriptions | Loads accounts and six months of transactions, then computes every dashboard figure |
+| Function                | Returns                      | Description                                                                                                                                                   |
+| :---------------------- | :--------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `getDashboardData(now)` | `QueryResult<DashboardData>` | Loads accounts, 24 months of transactions, budgets, the total budget and saving goals, then computes the figures of every period (`month`, `quarter`, `year`) |
 
 It is a plain server module called by the dashboard's Server Component, not a Server Action. See [dashboard.md](dashboard.md).
 
@@ -252,19 +252,20 @@ See [subscriptions.md](subscriptions.md) for the full processing pipeline.
 
 Every read lives in `lib/supabase/queries/`, one module per entity, next to the mapper that turns its rows into camelCase types. Each function returns a `QueryResult<T>`: `{ data }` or `{ error }`.
 
-| Function                             | File                       | Returns                       | Description                                                                                                                            |
-| :----------------------------------- | :------------------------- | :---------------------------- | :------------------------------------------------------------------------------------------------------------------------------------- |
-| `listAccounts({ includeArchived })`  | `account.ts`               | `Array<Account>`              | The user's accounts, newest first. The accounts page and the dashboard pass `true`; account pickers pass `false`                       |
-| `getAccountsByIds(ids)`              | `account.ts`               | `Array<Account>`              | Accounts by ID, archived ones included, for joining onto other rows                                                                    |
-| `listTransactions({ from?, to? })`   | `transaction.ts`           | `Array<Transaction>`          | Transactions newest first, with accounts and category joined. `from` and `to` are `Date`s bounding `transaction_date`                  |
-| `listTransactionCategories()`        | `transaction-category.ts`  | `Array<TransactionCategory>`  | All categories, newest first                                                                                                           |
-| `getTransactionCategoriesByIds(ids)` | `transaction-category.ts`  | `Array<TransactionCategory>`  | Categories by ID, for joining onto transactions                                                                                        |
-| `listRecurringTransactions()`        | `recurring-transaction.ts` | `Array<RecurringTransaction>` | Recurring transactions newest first, with their account joined                                                                         |
-| `listBudgetCategories()`             | `budget.ts`                | `Array<BudgetCategory>`       | Budget categories newest first, with this month's spend in `amount`                                                                    |
-| `listSavingGoals()`                  | `saving-goal.ts`           | `Array<SavingGoal>`           | Saving goals newest first, with their account, allocations (newest first), images with signed links, `savedAmount` and `isUnderfunded` |
-| `getSavingGoalRow(db, id)`           | `saving-goal.ts`           | `SavingGoal_Response \| null` | One goal row, for Server Actions                                                                                                       |
-| `getAccountFunds(db, accountId)`     | `saving-goal.ts`           | `AccountFunds \| null`        | An account's balance, currency, and what its active goals have reserved, for checking a reservation                                    |
-| `getLoggedUserProfile()`             | `user-profile.ts`          | `{ loggedUserDetails, user }` | The `profiles` row (snake_case, `Profile_Response`) and the auth user. Throws if the row is missing                                    |
+| Function                             | File                       | Returns                       | Description                                                                                                                             |
+| :----------------------------------- | :------------------------- | :---------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------- |
+| `listAccounts({ includeArchived })`  | `account.ts`               | `Array<Account>`              | The user's accounts, newest first. The accounts page and the dashboard pass `true`; account pickers pass `false`                        |
+| `getAccountsByIds(ids)`              | `account.ts`               | `Array<Account>`              | Accounts by ID, archived ones included, for joining onto other rows                                                                     |
+| `listTransactions({ from?, to? })`   | `transaction.ts`           | `Array<Transaction>`          | Transactions newest first, with accounts and category joined. `from` and `to` are `Date`s bounding `transaction_date`. Reads every page |
+| `listTransactionCategories()`        | `transaction-category.ts`  | `Array<TransactionCategory>`  | All categories, newest first                                                                                                            |
+| `getTransactionCategoriesByIds(ids)` | `transaction-category.ts`  | `Array<TransactionCategory>`  | Categories by ID, for joining onto transactions                                                                                         |
+| `listRecurringTransactions()`        | `recurring-transaction.ts` | `Array<RecurringTransaction>` | Recurring transactions newest first, with their account joined                                                                          |
+| `listBudgetCategories()`             | `budget.ts`                | `Array<BudgetCategory>`       | Budget categories newest first, with this month's spend in `amount`                                                                     |
+| `listSavingGoals()`                  | `saving-goal.ts`           | `Array<SavingGoal>`           | Saving goals newest first, with their account, allocations (newest first), images with signed links, `savedAmount` and `isUnderfunded`  |
+| `getSavingGoalRow(db, id)`           | `saving-goal.ts`           | `SavingGoal_Response \| null` | One goal row, for Server Actions                                                                                                        |
+| `getAccountFunds(db, accountId)`     | `saving-goal.ts`           | `AccountFunds \| null`        | An account's balance, currency, and what its active goals have reserved, for checking a reservation                                     |
+| `getLoggedUserProfile()`             | `user-profile.ts`          | `{ loggedUserDetails, user }` | The `profiles` row (snake_case, `Profile_Response`) and the auth user. Throws if the row is missing                                     |
+| `getTotalBudget()`                   | `user-profile.ts`          | `number`                      | The user's `profiles.total_budget`, `0` when unset. Returns an error instead of throwing                                                |
 
 The `toAccount`, `toTransactionCategory` and `toRecurringTransaction` mappers are exported from the same files.
 

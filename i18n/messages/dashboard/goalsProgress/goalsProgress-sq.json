@@ -1,0 +1,10 @@
+{
+  "title": "Qëllimet e Kursimit",
+  "description": "Qëllimet aktive më afër objektivit",
+  "percent": "{value}%",
+  "activeCount": "{count, plural, one {# qëllim aktiv} other {# qëllime aktive}}",
+  "viewAll": "Shiko të gjitha qëllimet",
+  "emptyTitle": "Asnjë qëllim aktiv",
+  "emptyDescription": "Krijoni një qëllim kursimi për të parë sa afër jeni.",
+  "goToSavings": "Shko te kursimet"
+}

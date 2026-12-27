@@ -1,9 +1,8 @@
 {
   "title": "Abonimet e Përsëritura",
-  "description": "Kostoja e abonimeve të përsëritura këtë muaj",
-  "emptyTitle": "Asnjë abonim i përsëritur",
+  "description": "Pagesat e abonimeve të regjistruara këtë muaj",
+  "emptyTitle": "Asnjë pagesë abonimi",
   "emptyDescription": "Asnjë abonim i përsëritur nuk është paguar këtë muaj.",
   "goToRecurring": "Shko te abonimet e përsëritura",
-  "perMonth": "/muaj",
-  "totalMonthly": "Totali: Mujor"
+  "totalMonthly": "Totali këtë muaj"
 }

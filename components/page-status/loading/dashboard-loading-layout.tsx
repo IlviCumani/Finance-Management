@@ -67,34 +67,25 @@ function ChartCardSkeleton({
   )
 }
 
-function SubscriptionItemSkeleton() {
-  return (
-    <div className="flex items-center justify-between rounded-lg border bg-muted/50 p-3">
-      <div className="flex items-center gap-3">
-        <Skeleton className="size-10 rounded-full" />
-        <Skeleton className="h-4 w-32" />
-      </div>
-      <Skeleton className="h-4 w-20" />
-    </div>
-  )
-}
-
-function RecurringSubscriptionsCardSkeleton() {
+function ListCardSkeleton({ rows = 4 }: { rows?: number }) {
   return (
     <Card>
       <CardHeader>
-        <Skeleton className="h-6 w-48" />
-        <Skeleton className="h-4 w-64 max-w-full" />
+        <Skeleton className="h-6 w-40" />
+        <Skeleton className="h-4 w-56 max-w-full" />
       </CardHeader>
-      <CardContent className="space-y-2">
-        {Array.from({ length: 4 }, (_, index) => (
-          <SubscriptionItemSkeleton key={index} />
+      <CardContent className="space-y-5">
+        {Array.from({ length: rows }, (_, index) => (
+          <div key={index} className="space-y-2">
+            <div className="flex justify-between">
+              <Skeleton className="h-4 w-28" />
+              <Skeleton className="h-4 w-10" />
+            </div>
+            <Skeleton className="h-1.5 w-full" />
+            <Skeleton className="h-3 w-40" />
+          </div>
         ))}
       </CardContent>
-      <CardFooter className="mt-auto items-center justify-between border-t">
-        <Skeleton className="h-4 w-28" />
-        <Skeleton className="h-7 w-24" />
-      </CardFooter>
     </Card>
   )
 }
@@ -112,21 +103,27 @@ export function DashboardLoadingLayout({
       ) : null}
       <div className={cn("flex-1 p-4", contentClassName)}>
         <div className="space-y-4">
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {Array.from({ length: 4 }, (_, index) => (
               <InformationCardSkeleton key={index} />
             ))}
           </div>
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
             <ChartCardSkeleton
-              className="col-span-1 lg:col-span-2"
-              chartHeight={300}
+              className="lg:col-span-2"
+              chartHeight={320}
+              showFooter
             />
-            <ChartCardSkeleton chartHeight={280} />
+            <ChartCardSkeleton chartHeight={320} showFooter />
           </div>
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <ChartCardSkeleton chartHeight={450} showFooter />
-            <RecurringSubscriptionsCardSkeleton />
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <ListCardSkeleton />
+            <ListCardSkeleton />
+            <ListCardSkeleton rows={3} />
+          </div>
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+            <ChartCardSkeleton className="lg:col-span-2" chartHeight={320} />
+            <ListCardSkeleton rows={3} />
           </div>
         </div>
       </div>

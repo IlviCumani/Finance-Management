@@ -9,6 +9,10 @@ import type { BudgetCategory } from "@/types/budget/budget-types"
 import { TotalBudgetForm } from "../total-budget-form"
 import { useState } from "react"
 import { cn } from "@/lib/utils"
+import {
+  BUDGET_PROGRESS_CLASS,
+  budgetUtilization,
+} from "@/lib/budget/utilization"
 import { formatNumberForUI, formatCurrency } from "@/lib/format/number-format"
 import { useBudgetContext } from "../../context/budget-context"
 import { useTranslations } from "next-intl"
@@ -25,14 +29,14 @@ export function TotalBudgetCard({ budgetCategories }: TotalBudgetCardProps) {
     (acc, category) => acc + category.amount,
     0
   )
-  const totalRemaining = totalBudget - totalSpent
   const [open, setOpen] = useState(false)
 
-  const utilization = totalBudget > 0 ? (totalSpent / totalBudget) * 100 : 0
-
-  const isWarning = utilization >= 80 && utilization < 100
-  const isFilled = utilization === 100
-  const isOverLimit = utilization > 100
+  const {
+    percent: utilization,
+    remaining: totalRemaining,
+    status,
+  } = budgetUtilization(totalSpent, totalBudget)
+  const isOverLimit = status === "over"
 
   return (
     <Card>
@@ -68,12 +72,7 @@ export function TotalBudgetCard({ budgetCategories }: TotalBudgetCardProps) {
         </div>
         <Progress
           value={utilization}
-          className={cn(
-            "h-2",
-            isWarning && "[&>div]:bg-amber-500",
-            isFilled && "[&>div]:bg-muted-foreground",
-            isOverLimit && "[&>div]:bg-red-500"
-          )}
+          className={cn("h-2", BUDGET_PROGRESS_CLASS[status])}
         />
         <div className="flex justify-end space-x-1" hidden={totalBudget === 0}>
           <span className="text-muted-foreground">{t("utilization")}</span>

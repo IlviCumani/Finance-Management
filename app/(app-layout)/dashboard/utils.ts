@@ -1,41 +1,25 @@
-import { format, startOfMonth } from "date-fns"
 import { Transaction } from "@/types/transaction/transaction-types"
 
 export function isIncome(t: Transaction): boolean {
   return t.transactionType === "income"
 }
 
+/** Spending on the dashboard: `expense` and `subscription` transactions. */
 export function isExpense(t: Transaction): boolean {
   return t.transactionType === "expense" || t.transactionType === "subscription"
 }
 
-export function sumBy(
-  transactions: Array<Transaction>,
-  predicate: (t: Transaction) => boolean
-): number {
-  return transactions.filter(predicate).reduce((acc, t) => acc + t.amount, 0)
-}
-
-export function toMonthKey(date: Date): string {
-  return format(startOfMonth(date), "yyyy-MM")
-}
-
-export function filterByMonth(
-  transactions: Array<Transaction>,
-  monthKey: string
-): Array<Transaction> {
-  return transactions.filter(
-    (t) => toMonthKey(new Date(t.transactionDate)) === monthKey
-  )
-}
-
+/**
+ * Change from `previous` to `current` in percent, or `undefined` when there is
+ * nothing to compare with. A negative `previous` (an overdrawn balance) still
+ * gives a positive change when the value went up.
+ */
 export function getPercentageDifference(
-  current: number | undefined,
-  previous: number | undefined
+  current: number,
+  previous: number
 ): number | undefined {
-  const prev = previous ?? 0
-  if (prev === 0) return undefined
+  if (previous === 0) return undefined
 
-  const difference = (((current ?? 0) - prev) / prev) * 100
+  const difference = ((current - previous) / Math.abs(previous)) * 100
   return Number.isFinite(difference) ? difference : undefined
 }

@@ -1,5 +1,6 @@
 import type { Profile_Response } from "@/types/profile/profile-types"
 
+import type { QueryResult } from "../result"
 import { getUserDb } from "../user-db"
 
 /**
@@ -20,4 +21,17 @@ export async function getLoggedUserProfile() {
     loggedUserDetails: data,
     user: db.user,
   }
+}
+
+/** The signed-in user's monthly total budget (`profiles.total_budget`). */
+export async function getTotalBudget(): Promise<QueryResult<number>> {
+  const db = await getUserDb()
+  const { data, error } = await db
+    .selectProfile("total_budget")
+    .overrideTypes<Pick<Profile_Response, "total_budget">, { merge: false }>()
+
+  if (error) {
+    return { error: error.message }
+  }
+  return { data: data.total_budget ?? 0 }
 }

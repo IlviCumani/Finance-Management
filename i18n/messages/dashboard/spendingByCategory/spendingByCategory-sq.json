@@ -1,0 +1,9 @@
+{
+  "title": "Ku Shkojnë Paratë",
+  "description": "{period, select, month {Shpenzimet sipas kategorisë këtë muaj} quarter {Shpenzimet sipas kategorisë në 3 muajt e fundit} other {Shpenzimet sipas kategorisë në 12 muajt e fundit}}",
+  "other": "Të tjera",
+  "total": "Shpenzimet totale",
+  "share": "{value}%",
+  "emptyTitle": "Asnjë shpenzim i regjistruar",
+  "emptyDescription": "Shpenzimet dhe abonimet e kësaj periudhe do të grupohen këtu sipas kategorisë."
+}

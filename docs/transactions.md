@@ -25,7 +25,7 @@ Transactions cannot be edited. To correct one, delete it and create it again.
 
 ## How Balances Change
 
-`balanceChanges()` in `lib/transaction/balance.ts` is the only code that decides how a transaction moves balances. It follows the table above. Creating a transaction applies its changes, deleting one applies them in reverse, and the dashboard's balance history undoes them month by month. A transfer without a destination only debits the source account.
+`balanceChanges()` in `lib/transaction/balance.ts` is the only code that decides how a transaction moves balances. It follows the table above. Creating a transaction applies its changes, deleting one applies them in reverse, and the dashboard's balance history undoes them for each point of its trend chart. A transfer without a destination only debits the source account.
 
 Both mutations live in `lib/supabase/mutations/transaction.ts` and run through the user-scoped database helper, so every account read and write is filtered by `user_id`. They read the current balances from the database, then add each change to them.
 
@@ -70,12 +70,12 @@ The table disables the actions menu for `subscription` transactions, so users ca
 
 `listTransactions({ from?, to? })` in `lib/supabase/queries/transaction.ts`:
 
-1. Queries the user's transactions, newest first by `created_at`. `from` and `to` bound `transaction_date`, both inclusive
+1. Queries the user's transactions, newest first by `created_at` (then `id`). `from` and `to` bound `transaction_date`, both inclusive. PostgREST returns at most 1,000 rows per request (the project's "Max rows" setting) and drops the rest without an error, so the query reads pages of `TRANSACTIONS_PAGE_SIZE` (1,000) rows until a page comes back short. The page size must not exceed that setting
 2. Collects the referenced account IDs (source and destination) and category IDs
 3. Fetches those accounts and categories in parallel, with `getAccountsByIds()` and `getTransactionCategoriesByIds()`
 4. Maps the rows to camelCase `Transaction` objects with the account and category joined on
 
-The transactions page calls it without a range; budgets and the dashboard pass one.
+The transactions page calls it without a range; budgets pass the current month, and the dashboard passes only `from`, so that future-dated rows are included.
 
 ---
 

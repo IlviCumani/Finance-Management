@@ -1,10 +1,16 @@
 "use client"
 
-import { PageHeader } from "@/app/(app-layout)/_components/page-header"
+import type { ReactNode } from "react"
 import { useTranslations } from "next-intl"
 
-export function DashboardHeader() {
+import { PageHeader } from "@/app/(app-layout)/_components/page-header"
+
+export function DashboardHeader({ children }: { children?: ReactNode }) {
   const t = useTranslations("dashboard.page")
 
-  return <PageHeader title={t("title")} description={t("description")} />
+  return (
+    <PageHeader title={t("title")} description={t("description")}>
+      {children}
+    </PageHeader>
+  )
 }
