@@ -32,6 +32,24 @@ type DateFormFieldProps<
   field: ControllerRenderProps<TFieldValues, TName>
   descriptionAsTooltip?: boolean
   mode?: React.ComponentProps<typeof DatePicker>["mode"]
+  /**
+   * When set, the year dropdown runs from the current year to this many years
+   * ahead, instead of the default (100 years ago to the current year).
+   */
+  futureYears?: number
+}
+
+function getFutureMonthRange(futureYears: number, value: unknown) {
+  const currentYear = new Date().getFullYear()
+  // Keep an already selected earlier date reachable in the dropdown.
+  const selectedYear =
+    value instanceof Date && !Number.isNaN(value.getTime())
+      ? value.getFullYear()
+      : currentYear
+  return {
+    startMonth: new Date(Math.min(currentYear, selectedYear), 0, 1),
+    endMonth: new Date(currentYear + futureYears, 11, 31),
+  }
 }
 
 export function DateFormField<
@@ -45,8 +63,14 @@ export function DateFormField<
   field,
   descriptionAsTooltip = false,
   mode = "single",
+  futureYears,
   ...props
 }: PropsWithChildren<DateFormFieldProps<TFieldValues, TName>>) {
+  const monthRange =
+    futureYears === undefined
+      ? undefined
+      : getFutureMonthRange(futureYears, field.value)
+
   return (
     <Field data-invalid={fieldState.invalid} {...props}>
       <FieldLabel>
@@ -84,7 +108,7 @@ export function DateFormField<
           ></DatePickerValue>
         </DatePickerTrigger>
         <DatePickerContent>
-          <DatePickerCalendar captionLayout="dropdown" />
+          <DatePickerCalendar captionLayout="dropdown" {...monthRange} />
         </DatePickerContent>
       </DatePicker>
       <FieldDescription hidden={!description || descriptionAsTooltip}>

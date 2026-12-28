@@ -22,7 +22,8 @@
       "Bash(grep -E '\\\\.d\\\\.ts$')",
       "Bash(mv .next .next-ci-bak)",
       "Bash(echo \"exit=$?\")",
-      "Bash(mv .next-ci-bak .next)"
+      "Bash(mv .next-ci-bak .next)",
+      "Bash(grep -Ev \"^\\\\s*$\")"
     ]
   }
 }

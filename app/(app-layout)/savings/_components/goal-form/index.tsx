@@ -254,6 +254,7 @@ export function GoalForm({ open, onOpenChange, goal }: GoalFormProps) {
                 label={t("targetDate")}
                 field={field}
                 fieldState={fieldState}
+                futureYears={10}
               />
             )}
           />
