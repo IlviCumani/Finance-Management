@@ -206,6 +206,7 @@ export function RecurringTransactionForm({
                 fieldState={fieldState}
                 label={t("paymentDate")}
                 description={t("paymentDateDescription")}
+                futureYears={10}
               />
             )}
           />
